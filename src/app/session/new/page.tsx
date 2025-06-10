@@ -25,6 +25,8 @@ const newSessionSchema = z.object({
 type NewSessionFormData = z.infer<typeof newSessionSchema>;
 
 export default function NewSessionPage() {
+  console.log("--- NewSessionPage component RENDERED ---"); // Basic render log
+
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -38,6 +40,7 @@ export default function NewSessionPage() {
   });
 
   const onSubmit = async (data: NewSessionFormData) => {
+    console.log("--- NewSessionPage onSubmit STARTED ---", data); // Basic onSubmit start log
     setIsLoading(true);
     try {
       const newSessionData = await createNewSessionWithPersonas(data.topic, data.numPersonas);
