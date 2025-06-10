@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -20,7 +21,7 @@ export type GeneratePersonasInput = z.infer<typeof GeneratePersonasInputSchema>;
 const PersonaSchema = z.object({
   name: z.string().describe('The name of the persona.'),
   role: z.string().describe('The role of the persona.'),
-  description: z.string().describe('A detailed description of the persona, including background, motivations, communication style, and beliefs.'),
+  description: z.string().describe('A concise description (around 2-4 sentences) of the persona, including background, motivations, communication style, and beliefs. Keep the description focused and brief.'),
 });
 
 const GeneratePersonasOutputSchema = z.array(PersonaSchema);
@@ -34,12 +35,12 @@ const prompt = ai.definePrompt({
   name: 'generatePersonasPrompt',
   input: {schema: GeneratePersonasInputSchema},
   output: {schema: GeneratePersonasOutputSchema},
-  prompt: `You are an expert in brainstorming and persona creation. Generate a set of distinct personas relevant to the following topic description. The number of personas generated should match the input parameter. Each persona should have a name, role, and detailed description, including their background, motivations, communication style, and beliefs.
+  prompt: `You are an expert in brainstorming and persona creation. Generate a set of distinct personas relevant to the following topic description. The number of personas generated should match the input parameter. Each persona should have a name, role, and a concise description.
 
 Topic Description: {{{topicDescription}}}
 Number of Personas: {{{numberOfPersonas}}}
 
-Output the personas as a JSON array of objects, each with "name", "role", and "description" fields. The description field is very important -- it should be a detailed, single-paragraph summary of the persona's background, motivations, communication style, and beliefs. Make sure that the persona is uniquely different from each other and that the personas are relevant to the given topic.
+Output the personas as a JSON array of objects, each with "name", "role", and "description" fields. The description field is very important -- it should be a concise (around 2-4 sentences), single-paragraph summary of the persona's background, motivations, communication style, and beliefs. Ensure the description is brief and to the point. Make sure that the persona is uniquely different from each other and that the personas are relevant to the given topic.
 
 For example, if the topic is "new user onboarding", you might generate personas like:
 
@@ -47,17 +48,17 @@ For example, if the topic is "new user onboarding", you might generate personas 
   {
     "name": "Sarah",
     "role": "New User",
-    "description": "Sarah is a new user who is unfamiliar with the product. She is motivated to learn how to use the product effectively and efficiently. She is detail-oriented and methodical."
+    "description": "Sarah is a new user unfamiliar with the product. She's motivated to learn effectively and is detail-oriented. She prefers clear, step-by-step guidance."
   },
   {
     "name": "David",
     "role": "Power User",
-    "description": "David is a power user who is very familiar with the product. He is motivated to use the product to its full potential. He is very analytical and data driven."
+    "description": "David is a power user, very familiar with the product. He's motivated to use it to its full potential and values efficiency. He is analytical and data-driven."
   },
   {
     "name": "Emily",
     "role": "Developer",
-    "description": "Emily is a developer who is responsible for building and maintaining the product. She wants to ensure that the product is stable, secure, and scalable."
+    "description": "Emily is a developer responsible for the product. She prioritizes stability, security, and scalability. Her communication is technical and direct."
   }
 ]
 `,
@@ -74,3 +75,4 @@ const generatePersonasFlow = ai.defineFlow(
     return output!;
   }
 );
+
