@@ -44,7 +44,7 @@ export function getAllSessions(): BrainstormingSession[] {
     const sessions = JSON.parse(sessionsJson);
     // Ensure all sessions have required fields and are sorted
     return sessions.map((s: any) => ({
-      ...s,
+      id: s.id || generateId(), // Ensure ID exists
       topic: s.topic || "Untitled Session",
       createdAt: s.createdAt || new Date().toISOString(),
       lastModified: s.lastModified || new Date().toISOString(),
@@ -113,8 +113,8 @@ export function saveSession(session: BrainstormingSession): boolean {
       return true;
     } else {
       console.error("saveSession: localStorage save verification FAILED. Data read back does not match data written.");
-      console.log("Expected to write (snippet):", dataToWrite.substring(0, 200) + "...");
-      console.log("Actually read (snippet):", writtenData ? writtenData.substring(0, 200) + "..." : "null");
+      console.log(`Expected to write (length: ${dataToWrite.length}, snippet): ${dataToWrite.substring(0, 200)}...`);
+      console.log(`Actually read (length: ${writtenData ? writtenData.length : 'null'}, snippet): ${writtenData ? writtenData.substring(0, 200) + "..." : "null"}`);
       // Attempt to clean up potentially corrupted/partially written key
       localStorage.removeItem(SESSIONS_KEY);
       return false;
@@ -139,3 +139,4 @@ export function deleteSession(sessionId: string): void {
     console.error("Error deleting session from localStorage:", error);
   }
 }
+
