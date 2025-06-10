@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { createNewSessionWithPersonas } from '@/lib/actions/personaActions';
-import { saveSession, getSessionById } from '@/lib/storage'; // Import client-side saveSession and getSessionById
+import { saveSession, getSessionById } from '@/lib/storage'; 
 import { useToast } from "@/hooks/use-toast";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Brain } from 'lucide-react';
@@ -25,8 +25,6 @@ const newSessionSchema = z.object({
 type NewSessionFormData = z.infer<typeof newSessionSchema>;
 
 export default function NewSessionPage() {
-  console.log("--- NewSessionPage component RENDERED ---"); // Basic render log
-
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -40,26 +38,21 @@ export default function NewSessionPage() {
   });
 
   const onSubmit = async (data: NewSessionFormData) => {
-    console.log("--- NewSessionPage onSubmit STARTED ---", data); // Basic onSubmit start log
     setIsLoading(true);
     try {
       const newSessionData = await createNewSessionWithPersonas(data.topic, data.numPersonas);
       
-      console.log("NewSessionPage: Attempting to save session data:", newSessionData);
       const successfullySaved = saveSession(newSessionData);
       
       if (!successfullySaved) {
-        // This error will be specific to client-side localStorage issues
         throw new Error("Failed to save the new session to your browser's storage. LocalStorage might be full, disabled, or experienced an unexpected error.");
       }
 
-      console.log(`NewSessionPage: Session supposedly saved. ID: ${newSessionData.id}. Verifying read-back immediately...`);
-      const retrievedSession = getSessionById(newSessionData.id); // Attempt to read it back immediately
-      if (retrievedSession) {
-        console.log("NewSessionPage: Successfully retrieved session immediately after save:", {...retrievedSession, chatHistory: `[${retrievedSession.chatHistory.length} messages]`});
-      } else {
-        console.error(`NewSessionPage: FAILED to retrieve session (ID: ${newSessionData.id}) immediately after save, even though saveSession reported success.`);
-        // This is a critical debugging point. The "not found" error later would be expected if this fails.
+      // Optional: verify read-back immediately (can be removed for production)
+      const retrievedSession = getSessionById(newSessionData.id);
+      if (!retrievedSession) {
+         console.error(`NewSessionPage: CRITICAL - FAILED to retrieve session (ID: ${newSessionData.id}) immediately after client-side save reported success.`);
+         // Potentially throw an error here too if this is considered a critical failure path for user feedback
       }
 
       toast({

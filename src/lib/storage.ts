@@ -32,12 +32,10 @@ function isLocalStorageAvailable(): boolean {
 
 export function getAllSessions(): BrainstormingSession[] {
   if (!isLocalStorageAvailable()) {
-    // Warning already logged by isLocalStorageAvailable if it fails the self-test
     return [];
   }
   try {
     const sessionsJson = localStorage.getItem(SESSIONS_KEY);
-    console.log(`getAllSessions: Raw JSON from localStorage for key '${SESSIONS_KEY}': ${sessionsJson ? sessionsJson.substring(0, 500)+'...' : 'null'}`);
     if (!sessionsJson) {
       return [];
     }
@@ -53,15 +51,12 @@ export function getAllSessions(): BrainstormingSession[] {
     })).sort((a: BrainstormingSession, b: BrainstormingSession) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
   } catch (error) {
     console.error(`Error reading or parsing sessions from localStorage (key: ${SESSIONS_KEY}):`, error);
-    // Optional: consider removing the key if it's corrupted to prevent repeated parsing errors
-    // localStorage.removeItem(SESSIONS_KEY); 
     return []; 
   }
 }
 
 export function getSessionById(sessionId: string): BrainstormingSession | null {
   if (!isLocalStorageAvailable()) {
-    // Warning already logged by isLocalStorageAvailable
     return null;
   }
   const sessions = getAllSessions();
@@ -70,18 +65,16 @@ export function getSessionById(sessionId: string): BrainstormingSession | null {
     session.personas = session.personas || [];
     session.chatHistory = session.chatHistory || [];
   }
-  console.log(`getSessionById: Attempting to find session with ID '${sessionId}'. Found:`, session ? {...session, chatHistory: `[${session.chatHistory.length} messages]`} : null);
   return session;
 }
 
 export function saveSession(session: BrainstormingSession): boolean {
   if (!isLocalStorageAvailable()) {
-    // Error already logged by isLocalStorageAvailable if it fails self-test or initial check
     console.error("saveSession: localStorage is not available. Session cannot be saved.");
     return false;
   }
   
-  const sessions = getAllSessions(); // This already handles read errors and availability checks.
+  const sessions = getAllSessions(); 
   const existingIndex = sessions.findIndex(s => s.id === session.id);
   
   const sessionToSave: BrainstormingSession = {
@@ -101,21 +94,15 @@ export function saveSession(session: BrainstormingSession): boolean {
   sessions.sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
   
   const dataToWrite = JSON.stringify(sessions);
-  console.log(`saveSession: Attempting to write to localStorage. Key: ${SESSIONS_KEY}. Data snippet: ${dataToWrite.substring(0, 200)}... (Total length: ${dataToWrite.length})`);
 
   try {
     localStorage.setItem(SESSIONS_KEY, dataToWrite);
     
-    // Verification step
     const writtenData = localStorage.getItem(SESSIONS_KEY);
     if (writtenData === dataToWrite) {
-      console.log("saveSession: Successfully saved and verified session data in localStorage.");
       return true;
     } else {
-      console.error("saveSession: localStorage save verification FAILED. Data read back does not match data written.");
-      console.log(`Expected to write (length: ${dataToWrite.length}, snippet): ${dataToWrite.substring(0, 200)}...`);
-      console.log(`Actually read (length: ${writtenData ? writtenData.length : 'null'}, snippet): ${writtenData ? writtenData.substring(0, 200) + "..." : "null"}`);
-      // Attempt to clean up potentially corrupted/partially written key
+      console.error("saveSession: localStorage save verification FAILED. Data read back does not match data written. This could be due to storage limits or interference.");
       localStorage.removeItem(SESSIONS_KEY);
       return false;
     }
@@ -134,9 +121,7 @@ export function deleteSession(sessionId: string): void {
   sessions = sessions.filter(s => s.id !== sessionId);
   try {
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
-    console.log(`deleteSession: Session with ID '${sessionId}' deleted. Remaining sessions saved.`);
   } catch (error) {
     console.error("Error deleting session from localStorage:", error);
   }
 }
-
