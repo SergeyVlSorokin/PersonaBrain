@@ -1,3 +1,4 @@
+
 import type { BrainstormingSession } from './types';
 
 const SESSIONS_KEY = 'personaBrainSessions_v1'; // Added versioning to key
@@ -7,8 +8,26 @@ export function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substring(2);
 }
 
+// Helper function to check if localStorage is available and usable
+function isLocalStorageAvailable(): boolean {
+  if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') {
+    return false;
+  }
+  try {
+    const testKey = '__localStorageTest__';
+    localStorage.setItem(testKey, testKey);
+    localStorage.removeItem(testKey);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 export function getAllSessions(): BrainstormingSession[] {
-  if (typeof window === 'undefined') return [];
+  if (!isLocalStorageAvailable()) {
+    console.warn("localStorage is not available. Sessions cannot be loaded.");
+    return [];
+  }
   try {
     const sessionsJson = localStorage.getItem(SESSIONS_KEY);
     const sessions = sessionsJson ? JSON.parse(sessionsJson) : [];
@@ -28,7 +47,10 @@ export function getAllSessions(): BrainstormingSession[] {
 }
 
 export function getSessionById(sessionId: string): BrainstormingSession | null {
-  if (typeof window === 'undefined') return null;
+  if (!isLocalStorageAvailable()) {
+     console.warn("localStorage is not available. Session cannot be loaded.");
+    return null;
+  }
   const sessions = getAllSessions();
   const session = sessions.find(s => s.id === sessionId) || null;
   if (session) {
@@ -40,8 +62,11 @@ export function getSessionById(sessionId: string): BrainstormingSession | null {
 }
 
 export function saveSession(session: BrainstormingSession): boolean {
-  if (typeof window === 'undefined') return false;
-  const sessions = getAllSessions();
+  if (!isLocalStorageAvailable()) {
+    console.error("localStorage is not available. Session cannot be saved.");
+    return false;
+  }
+  const sessions = getAllSessions(); // This will also check availability, but fine for robustness
   const existingIndex = sessions.findIndex(s => s.id === session.id);
   
   // Ensure session has all required fields before saving
@@ -67,12 +92,17 @@ export function saveSession(session: BrainstormingSession): boolean {
     return true; // Indicate success
   } catch (error) {
     console.error("Error saving session to localStorage:", error);
+    // This catch block might be for QuotaExceededError or other specific storage errors.
+    // The isLocalStorageAvailable check handles general availability.
     return false; // Indicate failure
   }
 }
 
 export function deleteSession(sessionId: string): void {
-  if (typeof window === 'undefined') return;
+  if (!isLocalStorageAvailable()) {
+    console.warn("localStorage is not available. Session cannot be deleted.");
+    return;
+  }
   let sessions = getAllSessions();
   sessions = sessions.filter(s => s.id !== sessionId);
   try {
