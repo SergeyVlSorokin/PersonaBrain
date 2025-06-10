@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -11,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { createNewSessionWithPersonas } from '@/lib/actions/personaActions';
+import { saveSession } from '@/lib/storage'; // Import client-side saveSession
 import { useToast } from "@/hooks/use-toast";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Brain } from 'lucide-react';
@@ -38,15 +40,24 @@ export default function NewSessionPage() {
   const onSubmit = async (data: NewSessionFormData) => {
     setIsLoading(true);
     try {
-      const newSession = await createNewSessionWithPersonas(data.topic, data.numPersonas);
+      // Server action now only generates data, doesn't save to localStorage
+      const newSessionData = await createNewSessionWithPersonas(data.topic, data.numPersonas);
+      
+      // Client-side save to localStorage
+      const successfullySaved = saveSession(newSessionData);
+      if (!successfullySaved) {
+        // This error will be specific to client-side localStorage issues
+        throw new Error("Failed to save the new session to your browser's storage. LocalStorage might be full, disabled, or experienced an unexpected error.");
+      }
+
       toast({
         title: "Session Created!",
-        description: `Successfully created session: ${newSession.topic}`,
+        description: `Successfully created session: ${newSessionData.topic}`,
       });
-      setIsLoading(false); // Reset loading state before navigation
-      router.push(`/session/${newSession.id}`);
+      setIsLoading(false); 
+      router.push(`/session/${newSessionData.id}`);
     } catch (error) {
-      console.error("Failed to create session:", error);
+      console.error("Failed to create or save session:", error);
       const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
       toast({
         title: "Error Creating Session",
