@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/add-on-persona.ts';
+import '@/ai/flows/generate-personas.ts';
+import '@/ai/flows/summarize-brainstorming-session.ts';
