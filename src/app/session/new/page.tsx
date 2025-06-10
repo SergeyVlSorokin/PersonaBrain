@@ -43,6 +43,7 @@ export default function NewSessionPage() {
         title: "Session Created!",
         description: `Successfully created session: ${newSession.topic}`,
       });
+      setIsLoading(false); // Reset loading state before navigation
       router.push(`/session/${newSession.id}`);
     } catch (error) {
       console.error("Failed to create session:", error);

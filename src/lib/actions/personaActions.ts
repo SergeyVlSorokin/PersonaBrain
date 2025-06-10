@@ -1,3 +1,4 @@
+
 'use server';
 import { generateId, getSessionById, saveSession } from '@/lib/storage';
 import type { BrainstormingSession, Persona } from '@/lib/types';
@@ -44,7 +45,12 @@ export async function createNewSessionWithPersonas(topic: string, numPersonas: n
     personas: generatedPersonasOutput.map(p => ({ ...p, id: generateId() })),
     chatHistory: [],
   };
-  saveSession(newSession);
+  
+  const successfullySaved = saveSession(newSession);
+  if (!successfullySaved) {
+    throw new Error("Failed to save the new session to storage. LocalStorage might be full, disabled, or experienced an unexpected error.");
+  }
+  
   return newSession;
 }
 
@@ -75,7 +81,14 @@ export async function addPersonaToSession(sessionId: string, personaPrompt: stri
   };
   session.personas.push(newPersona);
   session.lastModified = new Date().toISOString();
-  saveSession(session);
+  
+  const successfullySaved = saveSession(session);
+  if (!successfullySaved) {
+    // Attempt to remove the persona if save failed to keep state consistent, though this might also fail.
+    session.personas.pop(); 
+    throw new Error("Failed to save session after adding persona. LocalStorage might be full or disabled.");
+  }
+
   return newPersona;
 }
 
@@ -88,9 +101,16 @@ export async function updatePersonaInSession(sessionId: string, personaId: strin
   if (personaIndex === -1) {
     throw new Error('Persona not found in session');
   }
+  const originalPersona = { ...session.personas[personaIndex] }; // Backup for potential revert
   session.personas[personaIndex] = { ...session.personas[personaIndex], ...updates };
   session.lastModified = new Date().toISOString();
-  saveSession(session);
+  
+  const successfullySaved = saveSession(session);
+  if (!successfullySaved) {
+    session.personas[personaIndex] = originalPersona; // Revert change
+    throw new Error("Failed to save session after updating persona. LocalStorage might be full or disabled.");
+  }
+
   return session.personas[personaIndex];
 }
 
@@ -99,7 +119,19 @@ export async function removePersonaFromSession(sessionId: string, personaId: str
   if (!session) {
     throw new Error('Session not found');
   }
+  const personaToRemove = session.personas.find(p => p.id === personaId);
+  if (!personaToRemove) {
+      // Persona already removed or never existed, consider this a success or no-op
+      return;
+  }
+  const originalPersonas = [...session.personas]; // Backup
+
   session.personas = session.personas.filter(p => p.id !== personaId);
   session.lastModified = new Date().toISOString();
-  saveSession(session);
+  
+  const successfullySaved = saveSession(session);
+  if (!successfullySaved) {
+    session.personas = originalPersonas; // Revert change
+    throw new Error("Failed to save session after removing persona. LocalStorage might be full or disabled.");
+  }
 }

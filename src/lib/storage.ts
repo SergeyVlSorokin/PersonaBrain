@@ -39,8 +39,8 @@ export function getSessionById(sessionId: string): BrainstormingSession | null {
   return session;
 }
 
-export function saveSession(session: BrainstormingSession): void {
-  if (typeof window === 'undefined') return;
+export function saveSession(session: BrainstormingSession): boolean {
+  if (typeof window === 'undefined') return false;
   const sessions = getAllSessions();
   const existingIndex = sessions.findIndex(s => s.id === session.id);
   
@@ -64,8 +64,10 @@ export function saveSession(session: BrainstormingSession): void {
   
   try {
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+    return true; // Indicate success
   } catch (error) {
     console.error("Error saving session to localStorage:", error);
+    return false; // Indicate failure
   }
 }
 
