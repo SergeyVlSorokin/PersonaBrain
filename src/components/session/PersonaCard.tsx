@@ -1,14 +1,26 @@
+
 "use client";
 
 import type { Persona } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Edit3, Trash2, UserCircle } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface PersonaCardProps {
   persona: Persona;
   onEdit: (persona: Persona) => void;
-  onDelete: (personaId: string) => void;
+  onDelete: (personaId: string) => void; // Changed to accept personaId directly
 }
 
 export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
@@ -32,10 +44,29 @@ export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
         <Button variant="outline" size="sm" onClick={() => onEdit(persona)} aria-label={`Edit ${persona.name}`}>
           <Edit3 className="mr-2 h-4 w-4" /> Edit
         </Button>
-        <Button variant="destructive" size="sm" onClick={() => onDelete(persona.id)} aria-label={`Delete ${persona.name}`}>
-          <Trash2 className="mr-2 h-4 w-4" /> Delete
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="destructive" size="sm" aria-label={`Delete ${persona.name}`}>
+              <Trash2 className="mr-2 h-4 w-4" /> Delete
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the persona "{persona.name}".
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={() => onDelete(persona.id)}>
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardFooter>
     </Card>
   );
 }
+
