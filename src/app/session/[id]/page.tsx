@@ -25,9 +25,12 @@ export default function SessionPage() {
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || "personas");
 
   const sessionId = Array.isArray(params.id) ? params.id[0] : params.id;
+  // console.log(`SessionPage: Initial render. Session ID from params: ${sessionId}`);
 
   const loadSession = useCallback(() => {
+    // console.log(`SessionPage: loadSession called for ID: ${sessionId}`);
     if (!sessionId) {
+      // console.log("SessionPage: loadSession - No session ID, setting isLoading false.");
       setIsLoading(false);
       return;
     }
@@ -35,6 +38,7 @@ export default function SessionPage() {
     const loadedSession = getSessionById(sessionId as string);
     
     if (loadedSession) {
+      // console.log("SessionPage: loadSession - Session found in storage:", loadedSession);
       setSession(loadedSession);
     } else {
       console.error(`SessionPage: Session ID '${sessionId}' not found in storage during loadSession.`);
@@ -45,11 +49,13 @@ export default function SessionPage() {
   }, [sessionId, router, toast]);
 
   useEffect(() => {
+    // console.log("SessionPage: useEffect [loadSession] triggered.");
     loadSession();
   }, [loadSession]);
 
   useEffect(() => {
     const tab = searchParams.get('tab');
+    // console.log(`SessionPage: useEffect [searchParams] - Tab from searchParams: ${tab}`);
     if (tab && (tab === "personas" || tab === "chat" || tab === "summary")) {
       setActiveTab(tab);
     }
@@ -57,14 +63,18 @@ export default function SessionPage() {
 
 
   const handleSessionUpdate = (updatedSession: BrainstormingSession) => {
+    console.log("SessionPage: handleSessionUpdate called with updated session ID:", updatedSession.id, "persona count:", updatedSession.personas.length);
     setSession(updatedSession);
-    saveSession(updatedSession); 
+    // saveSession(updatedSession); // Removed redundant save, PersonaManager handles saving its changes.
+    console.log("SessionPage: handleSessionUpdate - local component state updated.");
   };
   
   const handleChatUpdate = (newMessagesThisTurn: ChatMessageType[]) => {
+    // console.log("SessionPage: handleChatUpdate called.");
     if (session) {
-      const updatedSession = getSessionById(session.id); // Re-fetch from storage to get the absolute latest
+      const updatedSession = getSessionById(session.id); 
       if (updatedSession) {
+        // console.log("SessionPage: handleChatUpdate - re-fetched session from storage:", updatedSession);
         setSession(updatedSession);
       }
     }
@@ -88,13 +98,14 @@ export default function SessionPage() {
     toast({ title: "Chat Exported", description: "The chat history has been downloaded as a text file." });
   };
   
+  // console.log(`SessionPage: Rendering. isLoading: ${isLoading}, session ID: ${session?.id}, session topic: ${session?.topic}, session persona count: ${session?.personas?.length}`);
 
   if (isLoading) {
     return <div className="flex justify-center items-center h-[calc(100vh-150px)]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div><p className="ml-3 text-lg">Loading session...</p></div>;
   }
 
   if (!session) {
-    console.error(`SessionPage: Rendering 'Session Not Found' UI because session state is null and not loading. Session ID attempted: ${sessionId}`);
+    // console.error(`SessionPage: Rendering 'Session Not Found' UI because session state is null and not loading. Session ID attempted: ${sessionId}`);
     return (
       <div className="text-center py-10">
         <h1 className="text-2xl font-bold mb-4">Session Not Found</h1>
@@ -129,7 +140,7 @@ export default function SessionPage() {
       }} className="w-full">
         <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-12">
           <TabsTrigger value="personas" className="py-2.5 text-base">
-            <Users className="mr-2 h-5 w-5" /> Personas
+            <Users className="mr-2 h-5 w-5" /> Personas ({session.personas.length})
           </TabsTrigger>
           <TabsTrigger value="chat" className="py-2.5 text-base">
              <MessageCircle className="mr-2 h-5 w-5" /> Chat
@@ -152,3 +163,4 @@ export default function SessionPage() {
     </div>
   );
 }
+
