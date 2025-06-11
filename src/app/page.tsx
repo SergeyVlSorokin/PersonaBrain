@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -56,7 +57,7 @@ export default function DashboardPage() {
            <h1 className="text-3xl sm:text-4xl font-headline font-bold text-primary">PersonaBrain Dashboard</h1>
         </div>
         <Link href="/session/new">
-          <Button size="lg">
+          <Button size="lg" variant="outline">
             <PlusCircle className="mr-2 h-5 w-5" /> Create New Session
           </Button>
         </Link>
@@ -113,7 +114,7 @@ export default function DashboardPage() {
                     </div>
                   </CardContent>
                   <CardFooter className="flex justify-between items-center">
-                    <Button onClick={() => router.push(`/session/${session.id}`)} aria-label={`Open session ${session.topic}`}>
+                    <Button variant="outline" onClick={() => router.push(`/session/${session.id}`)} aria-label={`Open session ${session.topic}`}>
                        Open Session
                     </Button>
                     <div className="flex gap-2">
