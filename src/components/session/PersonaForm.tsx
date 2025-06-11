@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Persona } from "@/lib/types";
@@ -16,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DialogFooter, DialogHeader, DialogTitle, DialogDescription, DialogContent } from "@/components/ui/dialog"; // Assuming this will be used in a Dialog
+import { cn } from "@/lib/utils";
 
 const personaSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }).max(50),
@@ -101,11 +103,21 @@ export function PersonaForm({ persona, onSubmit, onCancel, isLoading, formType }
           />
           <DialogFooter>
             {onCancel && (
-              <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={onCancel} 
+                disabled={isLoading}
+                className="hover:border-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:ring-destructive"
+              >
                 Cancel
               </Button>
             )}
-            <Button type="submit" disabled={isLoading}>
+            <Button 
+              type="submit" 
+              disabled={isLoading}
+              className="bg-accent text-accent-foreground hover:bg-accent/90 focus-visible:ring-accent"
+            >
               {isLoading ? "Saving..." : submitButtonText}
             </Button>
           </DialogFooter>
