@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -7,30 +8,70 @@ import { ChatInput } from '@/components/chat/ChatInput';
 import { processUserMessage } from '@/lib/actions/chatActions';
 import { useToast } from "@/hooks/use-toast";
 import { MessageSquareDashed } from 'lucide-react';
+import { getSessionById, saveSession } from '@/lib/storage';
 
 interface ChatInterfaceProps {
   session: BrainstormingSession;
-  onChatUpdate: (updatedMessages: ChatMessage[]) => void; // Callback to update session state
+  onChatUpdate: (newlyAddedMessagesThisTurn: ChatMessage[]) => void; // Callback to update session state in parent
 }
 
-export function ChatInterface({ session, onChatUpdate }: ChatInterfaceProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(session.chatHistory);
+export function ChatInterface({ session: initialSession, onChatUpdate }: ChatInterfaceProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>(initialSession.chatHistory);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    setMessages(session.chatHistory);
-  }, [session.chatHistory]);
+    // Sync messages if the session prop's chatHistory changes from outside
+    // (e.g., if SessionPage re-fetches and passes a new session object)
+    setMessages(initialSession.chatHistory);
+  }, [initialSession.chatHistory]);
 
   const handleSendMessage = async (messageText: string) => {
     setIsLoading(true);
+
+    const currentSession = getSessionById(initialSession.id);
+    if (!currentSession) {
+      toast({
+        title: "Error Sending Message",
+        description: "Session data could not be retrieved. Please try refreshing.",
+        variant: "destructive",
+      });
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      const newMessages = await processUserMessage(session.id, messageText);
-      // newMessages contains the user message and all persona replies for this turn
-      setMessages(prevMessages => [...prevMessages, ...newMessages.slice(1)]); // Add only persona replies, user message is already part of newMessages[0]
-      onChatUpdate(newMessages); // Notify parent about all new messages for storage
+      // processUserMessage now expects personas and existing chat history.
+      const newMessagesThisTurn = await processUserMessage({
+        sessionId: currentSession.id,
+        messageText,
+        personas: currentSession.personas,
+        existingChatHistory: currentSession.chatHistory,
+      });
+
+      // Update the session object with the new messages
+      const updatedChatHistory = [...currentSession.chatHistory, ...newMessagesThisTurn];
+      const updatedSession: BrainstormingSession = {
+        ...currentSession,
+        chatHistory: updatedChatHistory,
+        lastModified: new Date().toISOString(),
+      };
+
+      // Save the updated session to localStorage
+      const saveSuccess = saveSession(updatedSession);
+      if (!saveSuccess) {
+        throw new Error("Failed to save updated session to localStorage.");
+      }
+
+      // Update local component state to reflect new messages
+      setMessages(updatedChatHistory);
+      
+      // Notify parent component about the messages added in this turn
+      // SessionPage will typically re-fetch the session from storage.
+      onChatUpdate(newMessagesThisTurn);
+
     } catch (error) {
-      console.error("Failed to send message:", error);
+      console.error("Failed to send message or update session:", error);
       toast({
         title: "Error Sending Message",
         description: error instanceof Error ? error.message : "An unknown error occurred.",
@@ -40,14 +81,10 @@ export function ChatInterface({ session, onChatUpdate }: ChatInterfaceProps) {
     setIsLoading(false);
   };
   
-  // This effect ensures that when a user message is added by processUserMessage,
-  // it gets displayed immediately before persona replies start streaming in.
   useEffect(() => {
     const latestMessage = messages[messages.length -1];
     if(latestMessage && latestMessage.senderType === 'user' && isLoading) {
-      // This means a user message was just sent and we are waiting for persona replies
-      // The `messages` state already includes this user message via `onChatUpdate`
-      // or initial history.
+      // This logic remains to show loading indicator after user sends a message.
     }
   }, [messages, isLoading]);
 
@@ -61,9 +98,8 @@ export function ChatInterface({ session, onChatUpdate }: ChatInterfaceProps) {
           <p className="text-muted-foreground">Send a message to begin brainstorming with your personas.</p>
         </div>
       )}
-      {messages.length > 0 && (
-         <ChatFeed messages={messages} isLoading={isLoading && messages[messages.length -1]?.senderType === 'user'} />
-      )}
+      {/* Ensure ChatFeed displays thinking state correctly if last message is from user & isLoading */}
+      <ChatFeed messages={messages} isLoading={isLoading && messages.length > 0 && messages[messages.length - 1]?.senderType === 'user'} />
       <ChatInput onSendMessage={handleSendMessage} isLoading={isLoading} />
     </div>
   );
