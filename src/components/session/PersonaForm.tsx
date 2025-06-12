@@ -103,20 +103,20 @@ export function PersonaForm({ persona, onSubmit, onCancel, isLoading, formType }
           />
           <DialogFooter>
             {onCancel && (
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={onCancel} 
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onCancel}
                 disabled={isLoading}
                 className="hover:border-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:ring-destructive"
               >
                 Cancel
               </Button>
             )}
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
+              variant="outline"
               disabled={isLoading}
-              className="bg-accent text-accent-foreground hover:bg-accent/90 focus-visible:ring-accent"
             >
               {isLoading ? "Saving..." : submitButtonText}
             </Button>
