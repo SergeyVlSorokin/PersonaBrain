@@ -2,10 +2,7 @@
 'use server';
 import { generateId } from '@/lib/storage';
 import type { ChatMessage, Persona } from '@/lib/types';
-
-// IMPORTANT: The AI flows for generating chat replies from personas are NOT available.
-// This function will simulate persona replies.
-// In a real scenario, this would involve calls to an LLM for each persona.
+import { generatePersonaChatReply, type GeneratePersonaChatReplyInput } from '@/ai/flows/generate-persona-chat-reply';
 
 interface ProcessUserMessageArgs {
   sessionId: string;
@@ -20,9 +17,21 @@ export async function processUserMessage({
   personas,
   existingChatHistory,
 }: ProcessUserMessageArgs): Promise<ChatMessage[]> {
-  if (!personas) {
-    throw new Error('Personas are required to process user message.');
+  if (!personas || personas.length === 0) {
+    // If no personas, just return the user message.
+    // This case should ideally be handled by UI (e.g., disable chat if no personas).
+    const userMessageOnly: ChatMessage = {
+      id: generateId(),
+      sessionId,
+      senderType: 'user',
+      senderId: 'user',
+      senderName: 'You',
+      text: messageText,
+      timestamp: new Date().toISOString(),
+    };
+    return [userMessageOnly];
   }
+
   if (!existingChatHistory) {
     throw new Error('Existing chat history is required.');
   }
@@ -31,19 +40,18 @@ export async function processUserMessage({
     id: generateId(),
     sessionId,
     senderType: 'user',
-    senderId: 'user', // Static ID for the user in this context
+    senderId: 'user', 
     senderName: 'You',
     text: messageText,
     timestamp: new Date().toISOString(),
   };
 
   const newMessagesThisTurn: ChatMessage[] = [userMessage];
-  const combinedChatHistoryForContext = [...existingChatHistory, userMessage];
-
+  
+  // Determine which personas should reply
   const mentionedPersonas: Persona[] = [];
   const unmentionedPersonas: Persona[] = [];
-
-  const mentionRegex = /@([\w-]+)/g; // Allow hyphens in names
+  const mentionRegex = /@([\w-]+)/gi; // Allow hyphens in names, case-insensitive
   let match;
   const mentionedNames: string[] = [];
   while ((match = mentionRegex.exec(messageText)) !== null) {
@@ -58,44 +66,58 @@ export async function processUserMessage({
     }
   });
 
-  const personasToReply = mentionedPersonas.length > 0 ? mentionedPersonas : unmentionedPersonas;
+  const personasToReply = mentionedPersonas.length > 0 ? mentionedPersonas : personas; // If specific mention, only they reply; otherwise all reply.
 
-  // Simulate sequential replies
+  // Prepare a simplified version of chat history for the AI prompt (e.g., last 5-10 messages)
+  const historyForAI = [...existingChatHistory, userMessage] // include current user message
+    .slice(-10) // Take last 10 messages for context
+    .map(msg => ({ senderName: msg.senderName, text: msg.text }));
+
+  // Generate replies from personas using the new AI flow
   for (const persona of personasToReply) {
-    // Simulate thinking delay
-    await new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 1000));
+    try {
+      const aiInput: GeneratePersonaChatReplyInput = {
+        personaName: persona.name,
+        personaRole: persona.role,
+        personaDescription: persona.description,
+        chatHistory: historyForAI.slice(0, -1), // History before the current user message
+        currentUserMessageText: userMessage.text,
+      };
+      
+      const aiOutput = await generatePersonaChatReply(aiInput);
+      
+      const personaMessage: ChatMessage = {
+        id: generateId(),
+        sessionId,
+        senderType: 'persona',
+        senderId: persona.id,
+        senderName: persona.name,
+        text: aiOutput.replyText,
+        timestamp: new Date().toISOString(),
+        avatarUrl: `https://placehold.co/40x40/E0E0E0/000000?text=${persona.name.substring(0, 1).toUpperCase()}`
+      };
+      newMessagesThisTurn.push(personaMessage);
+      // Update historyForAI for the next persona in the same turn
+      historyForAI.push({ senderName: persona.name, text: aiOutput.replyText });
+      if (historyForAI.length > 10) historyForAI.shift(); // Keep context window limited
 
-    let replyText = `I'm ${persona.name} (${persona.role}). `;
-
-    // Basic contextual awareness simulation
-    const relevantHistory = combinedChatHistoryForContext.slice(-5); // Look at last 5 messages
-    const userLastMessageContext = relevantHistory.find(msg => msg.id === userMessage.id); // Check current user message
-    if (userLastMessageContext) {
-      replyText += `Regarding your point "${userLastMessageContext.text.substring(0, 25)}...", `;
+    } catch (error) {
+      console.error(`Error generating reply for persona ${persona.name}:`, error);
+      // Create a fallback error message from the persona
+      const errorMessage: ChatMessage = {
+        id: generateId(),
+        sessionId,
+        senderType: 'persona',
+        senderId: persona.id,
+        senderName: persona.name,
+        text: `I'm having a bit of trouble formulating a thought right now. (Error: ${error instanceof Error ? error.message.substring(0,100) : 'AI generation failed'})`,
+        timestamp: new Date().toISOString(),
+        avatarUrl: `https://placehold.co/40x40/E0E0E0/000000?text=${persona.name.substring(0, 1).toUpperCase()}`
+      };
+      newMessagesThisTurn.push(errorMessage);
+       historyForAI.push({ senderName: persona.name, text: errorMessage.text });
+       if (historyForAI.length > 10) historyForAI.shift();
     }
-
-    const previousPersonaMessagesInTurn = newMessagesThisTurn.filter(m => m.senderType === 'persona');
-    if (previousPersonaMessagesInTurn.length > 0) {
-      const lastPersonaMessage = previousPersonaMessagesInTurn[previousPersonaMessagesInTurn.length - 1];
-      replyText += `Building on what ${lastPersonaMessage.senderName} said, `;
-    }
-
-    replyText += `I think... [Placeholder: ${persona.name}'s thoughts on the topic based on their description: "${persona.description.substring(0, 50)}..."]`;
-    replyText += ` As someone who ${persona.description.split('.')[0].toLowerCase()}, my perspective is... [Further placeholder text reflecting persona's supposed memory/consistency]`;
-
-    const personaMessage: ChatMessage = {
-      id: generateId(),
-      sessionId,
-      senderType: 'persona',
-      senderId: persona.id,
-      senderName: persona.name,
-      text: replyText,
-      timestamp: new Date().toISOString(),
-      avatarUrl: `https://placehold.co/40x40/E0E0E0/000000?text=${persona.name.substring(0, 1)}`
-    };
-    newMessagesThisTurn.push(personaMessage);
   }
-
-  // This function NO LONGER saves the session. It only returns the new messages.
   return newMessagesThisTurn;
 }
