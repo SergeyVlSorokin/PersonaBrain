@@ -16,11 +16,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 interface PersonaCardProps {
   persona: Persona;
   onEdit: (persona: Persona) => void;
-  onDelete: (personaId: string) => void; // Changed to accept personaId directly
+  onDelete: (personaId: string) => void;
 }
 
 export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
@@ -37,8 +43,15 @@ export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <p className="text-sm leading-relaxed line-clamp-4">{persona.description}</p>
+      <CardContent className="pt-0 pb-2">
+        <Accordion type="single" collapsible className="w-full">
+          <AccordionItem value="item-1" className="border-b-0">
+            <AccordionTrigger className="py-2 text-sm hover:no-underline">View Full Description</AccordionTrigger>
+            <AccordionContent>
+              <p className="text-sm leading-relaxed pt-2">{persona.description}</p>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </CardContent>
       <CardFooter className="flex justify-end gap-2">
         <Button variant="outline" size="sm" onClick={() => onEdit(persona)} aria-label={`Edit ${persona.name}`}>
@@ -69,4 +82,3 @@ export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
     </Card>
   );
 }
-

@@ -64,7 +64,7 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
 
   // Log when PersonaManager receives a new session prop or re-renders
   useEffect(() => {
-    console.log(`PersonaManager: Re-rendered or session prop updated. Session ID: ${currentSessionData.id}, Persona count: ${currentSessionData.personas.length}`);
+    // console.log(`PersonaManager: Re-rendered or session prop updated. Session ID: ${currentSessionData.id}, Persona count: ${currentSessionData.personas.length}`);
   }, [currentSessionData]);
 
 
@@ -75,7 +75,7 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
   };
 
   const handleDeletePersona = async (personaId: string) => {
-    console.log(`PersonaManager: handleDeletePersona started for ID: ${personaId}. Current session ID: ${currentSessionData.id}`);
+    // console.log(`PersonaManager: handleDeletePersona started for ID: ${personaId}. Current session ID: ${currentSessionData.id}`);
     setIsLoading(true);
     try {
       // console.log(`PersonaManager: handleDeletePersona - Calling removePersonaFromSessionServerAction for ID: ${personaId}`);
@@ -87,10 +87,10 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         console.error("PersonaManager: handleDeletePersona - Session not found in storage for deletion. ID:", currentSessionData.id);
         throw new Error("Session not found in storage for deletion.");
       }
-      console.log(`PersonaManager: handleDeletePersona - Fetched existing session from storage. Original persona count: ${existingSession.personas.length}`);
+      // console.log(`PersonaManager: handleDeletePersona - Fetched existing session from storage. Original persona count: ${existingSession.personas.length}`);
       
       const updatedPersonas = existingSession.personas.filter(p => p.id !== personaId);
-      console.log(`PersonaManager: handleDeletePersona - Personas filtered. Persona ID to delete: ${personaId}. New count: ${updatedPersonas.length}`);
+      // console.log(`PersonaManager: handleDeletePersona - Personas filtered. Persona ID to delete: ${personaId}. New count: ${updatedPersonas.length}`);
       
       const updatedSession = { ...existingSession, personas: updatedPersonas, lastModified: new Date().toISOString() };
       
@@ -99,7 +99,7 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         console.error("PersonaManager: handleDeletePersona - Failed to save session to localStorage after deleting persona.");
         throw new Error("Failed to save session to localStorage after deleting persona.");
       }
-      console.log(`PersonaManager: handleDeletePersona - Session saved to localStorage. Calling onSessionUpdate with new persona count: ${updatedSession.personas.length}.`);
+      // console.log(`PersonaManager: handleDeletePersona - Session saved to localStorage. Calling onSessionUpdate with new persona count: ${updatedSession.personas.length}.`);
       
       onSessionUpdate(updatedSession);
       toast({ title: "Persona Deleted", description: "The persona has been removed from the session." });
@@ -222,13 +222,13 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         {currentSessionData.personas.length === 0 ? (
           <p className="text-center text-muted-foreground py-8">No personas in this session yet. Add some below!</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="space-y-4">
             {currentSessionData.personas.map(persona => (
                 <PersonaCard 
                   key={persona.id}
                   persona={persona} 
                   onEdit={handleEditPersona} 
-                  onDelete={handleDeletePersona} // Directly pass handleDeletePersona
+                  onDelete={handleDeletePersona}
                 />
             ))}
           </div>
