@@ -1,6 +1,7 @@
 
 "use client";
 
+import React, { useState } from "react";
 import type { Persona } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,12 +17,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 
 interface PersonaCardProps {
   persona: Persona;
@@ -30,9 +25,13 @@ interface PersonaCardProps {
 }
 
 export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
-  // Truncate the description to show a preview
-  const previewDescription = persona.description.length > 120
-    ? `${persona.description.substring(0, 120)}...`
+  const [isExpanded, setIsExpanded] = useState(false);
+  const PREVIEW_LENGTH = 120;
+  const isLongDescription = persona.description.length > PREVIEW_LENGTH;
+
+  // Show full description if not long, or if it is expanded. Otherwise, show preview.
+  const displayDescription = isLongDescription && !isExpanded 
+    ? `${persona.description.substring(0, PREVIEW_LENGTH)}...`
     : persona.description;
 
   return (
@@ -48,18 +47,18 @@ export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="pt-0 pb-2">
-        <Accordion type="single" collapsible className="w-full">
-          <AccordionItem value="item-1" className="border-b-0">
-            <AccordionTrigger className="py-2 text-sm hover:no-underline text-left font-normal text-muted-foreground">
-              {/* Using a div here for layout control */}
-              <div className="pr-4 leading-relaxed">{previewDescription}</div>
-            </AccordionTrigger>
-            <AccordionContent>
-              <p className="text-sm leading-relaxed pt-2 whitespace-pre-wrap">{persona.description}</p>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+      <CardContent className="pt-0 pb-4">
+        <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">
+          {displayDescription}
+          {isLongDescription && (
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="text-primary font-semibold ml-2 hover:underline focus:outline-none focus:underline"
+            >
+              {isExpanded ? "Show less" : "Show more"}
+            </button>
+          )}
+        </p>
       </CardContent>
       <CardFooter className="flex justify-end gap-2">
         <Button variant="outline" size="sm" onClick={() => onEdit(persona)} aria-label={`Edit ${persona.name}`}>
