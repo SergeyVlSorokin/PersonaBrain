@@ -30,6 +30,11 @@ interface PersonaCardProps {
 }
 
 export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
+  // Truncate the description to show a preview
+  const previewDescription = persona.description.length > 120
+    ? `${persona.description.substring(0, 120)}...`
+    : persona.description;
+
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
       <CardHeader>
@@ -46,9 +51,12 @@ export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
       <CardContent className="pt-0 pb-2">
         <Accordion type="single" collapsible className="w-full">
           <AccordionItem value="item-1" className="border-b-0">
-            <AccordionTrigger className="py-2 text-sm hover:no-underline">View Full Description</AccordionTrigger>
+            <AccordionTrigger className="py-2 text-sm hover:no-underline text-left font-normal text-muted-foreground">
+              {/* Using a div here for layout control */}
+              <div className="pr-4 leading-relaxed">{previewDescription}</div>
+            </AccordionTrigger>
             <AccordionContent>
-              <p className="text-sm leading-relaxed pt-2">{persona.description}</p>
+              <p className="text-sm leading-relaxed pt-2 whitespace-pre-wrap">{persona.description}</p>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
