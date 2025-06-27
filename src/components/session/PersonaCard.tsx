@@ -42,7 +42,7 @@ export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 flex-shrink-0">
-              <AvatarFallback className={cn("text-primary-foreground", getPersonaColorClass(persona.id))}>
+              <AvatarFallback className={cn(getPersonaColorClass(persona.id))}>
                 {persona.name ? persona.name.charAt(0).toUpperCase() : 'P'}
               </AvatarFallback>
             </Avatar>

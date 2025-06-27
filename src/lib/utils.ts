@@ -1,3 +1,4 @@
+
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -23,15 +24,15 @@ function stringToHash(str: string): number {
 /**
  * Assigns a consistent color class from a predefined palette based on a persona's ID.
  * @param personaId The unique identifier for the persona.
- * @returns A Tailwind CSS background color class (e.g., 'bg-chart-1').
+ * @returns A Tailwind CSS class string with background and text color (e.g., 'bg-chart-1 text-chart-1-foreground').
  */
 export function getPersonaColorClass(personaId: string): string {
   const colorClasses = [
-    'bg-chart-1',
-    'bg-chart-2',
-    'bg-chart-3',
-    'bg-chart-4',
-    'bg-chart-5',
+    'bg-chart-1 text-chart-1-foreground',
+    'bg-chart-2 text-chart-2-foreground',
+    'bg-chart-3 text-chart-3-foreground',
+    'bg-chart-4 text-chart-4-foreground',
+    'bg-chart-5 text-chart-5-foreground',
   ];
   const hash = stringToHash(personaId);
   const index = Math.abs(hash) % colorClasses.length;
