@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -32,7 +33,7 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
     setIsLoading(true);
     setGeneratedSummary("");
     try {
-      const summary = await requestSummary(session.id, summaryRequest);
+      const summary = await requestSummary(session.chatHistory, summaryRequest);
       setGeneratedSummary(summary);
       toast({ title: "Summary Generated!", description: "The AI has summarized your session." });
     } catch (error) {
