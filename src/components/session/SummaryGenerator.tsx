@@ -9,8 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { requestSummary } from '@/lib/actions/summaryActions';
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Lightbulb, Loader2, Download, Save } from 'lucide-react';
-import { getSessionById, saveSession, generateId } from '@/lib/storage';
+import { Lightbulb, Loader2, Download } from 'lucide-react';
 
 interface SummaryGeneratorProps {
   session: BrainstormingSession;
@@ -66,46 +65,20 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
     setIsLoading(false);
   };
 
-  const handleSaveSummary = () => {
+  const handleDownloadSummary = () => {
     if (!generatedSummary || !session) return;
 
-    const currentSession = getSessionById(session.id);
-    if (!currentSession) {
-      toast({
-        title: "Error Saving Summary",
-        description: "Could not find the current session to save to. Please refresh.",
-        variant: "destructive",
-      });
-      return;
-    }
+    const summaryContent = `Summary for Session: ${session.name}\nRequest: "${summaryRequest}"\n\n${generatedSummary}`;
 
-    const newSummary = {
-      id: generateId(),
-      request: summaryRequest,
-      summary: generatedSummary,
-      createdAt: new Date().toISOString(),
-    };
+    const blob = new Blob([summaryContent], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${session.name.replace(/\s+/g, '_')}_summary.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 
-    const updatedSession: BrainstormingSession = {
-      ...currentSession,
-      summaries: [...(currentSession.summaries || []), newSummary],
-      lastModified: new Date().toISOString(),
-    };
-
-    const success = saveSession(updatedSession);
-
-    if (success) {
-      toast({
-        title: "Summary Saved!",
-        description: "The summary has been saved to this session.",
-      });
-    } else {
-      toast({
-        title: "Error",
-        description: "Failed to save the summary.",
-        variant: "destructive",
-      });
-    }
+    toast({ title: "Summary Downloaded", description: "The summary has been saved as a text file." });
   };
 
 
@@ -164,9 +137,9 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
                 <CardTitle className="font-headline">Generated Summary</CardTitle>
                 <CardDescription>Based on your request: "{summaryRequest}"</CardDescription>
               </div>
-              <Button onClick={handleSaveSummary} variant="outline">
-                <Save className="mr-2 h-4 w-4" />
-                Save
+              <Button onClick={handleDownloadSummary} variant="outline">
+                <Download className="mr-2 h-4 w-4" />
+                Download
               </Button>
             </div>
           </CardHeader>
