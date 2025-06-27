@@ -31,6 +31,7 @@ export default function NewSessionPage() {
 
   const form = useForm<NewSessionFormData>({
     resolver: zodResolver(newSessionSchema),
+    mode: "onChange",
     defaultValues: {
       topic: "",
       numPersonas: 3,
@@ -126,7 +127,12 @@ export default function NewSessionPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full text-lg py-6" disabled={isLoading}>
+              <Button
+                type="submit"
+                variant="outline"
+                className="w-full text-lg py-6"
+                disabled={isLoading || !form.formState.isValid}
+              >
                 {isLoading ? "Generating Personas..." : "Generate Personas & Start Session"}
               </Button>
             </form>
