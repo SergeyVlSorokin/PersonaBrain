@@ -19,9 +19,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['Alegreya', 'serif'],
+        body: ['Inter', 'sans-serif'],
         headline: ['Belleza', 'sans-serif'],
-        code: ['Source Code Pro', 'monospace'],
+        code: ['Inter', 'sans-serif'],
       },
       colors: {
         background: 'hsl(var(--background))',
