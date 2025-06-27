@@ -12,10 +12,15 @@ interface ChatFeedProps {
 }
 
 export function ChatFeed({ messages, isLoading }: ChatFeedProps) {
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (scrollAreaRef.current) {
+       const viewport = scrollAreaRef.current.querySelector('div[data-radix-scroll-area-viewport]');
+       if (viewport) {
+         viewport.scrollTop = viewport.scrollHeight;
+       }
+    }
   };
 
   useEffect(() => {
@@ -26,8 +31,8 @@ export function ChatFeed({ messages, isLoading }: ChatFeedProps) {
 
 
   return (
-    <ScrollArea className="h-full w-full rounded-md border p-4 bg-background shadow-inner">
-      <div className="space-y-4">
+    <ScrollArea ref={scrollAreaRef} className="h-full w-full bg-background shadow-inner rounded-md border p-4">
+      <div className="space-y-2">
         {messages.length === 0 && !isLoading && (
           <div className="flex h-full flex-col items-center justify-center text-center p-8">
             <MessageSquareDashed className="w-16 h-16 text-muted-foreground mb-4" />
@@ -45,8 +50,6 @@ export function ChatFeed({ messages, isLoading }: ChatFeedProps) {
             </div>
           )}
       </div>
-      {/* This empty div is the target for our auto-scrolling */}
-      <div ref={messagesEndRef} />
     </ScrollArea>
   );
 }
