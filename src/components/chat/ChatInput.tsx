@@ -42,7 +42,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="sticky bottom-0 left-0 right-0 bg-background p-4 border-t">
+    <form onSubmit={handleSubmit} className="bg-background p-4 border-t">
       <div className="relative flex items-end gap-2">
         <Textarea
           ref={textareaRef}

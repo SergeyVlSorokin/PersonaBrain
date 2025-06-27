@@ -7,7 +7,6 @@ import { ChatFeed } from '@/components/chat/ChatFeed';
 import { ChatInput } from '@/components/chat/ChatInput';
 import { processUserMessage } from '@/lib/actions/chatActions';
 import { useToast } from "@/hooks/use-toast";
-import { MessageSquareDashed } from 'lucide-react';
 import { getSessionById, saveSession } from '@/lib/storage';
 
 interface ChatInterfaceProps {
@@ -81,25 +80,14 @@ export function ChatInterface({ session: initialSession, onChatUpdate }: ChatInt
     setIsLoading(false);
   };
   
-  useEffect(() => {
-    const latestMessage = messages[messages.length -1];
-    if(latestMessage && latestMessage.senderType === 'user' && isLoading) {
-      // This logic remains to show loading indicator after user sends a message.
-    }
-  }, [messages, isLoading]);
-
-
   return (
-    <div className="flex flex-col h-full bg-card rounded-lg shadow-lg overflow-hidden">
-      {messages.length === 0 && !isLoading && (
-        <div className="flex-grow flex flex-col items-center justify-center text-center p-8">
-          <MessageSquareDashed className="w-16 h-16 text-muted-foreground mb-4" />
-          <h3 className="text-xl font-semibold text-muted-foreground font-headline">Start the Conversation!</h3>
-          <p className="text-muted-foreground">Send a message to begin brainstorming with your personas.</p>
-        </div>
-      )}
-      {/* Ensure ChatFeed displays thinking state correctly if last message is from user & isLoading */}
-      <ChatFeed messages={messages} isLoading={isLoading && messages.length > 0 && messages[messages.length - 1]?.senderType === 'user'} />
+    <div className="flex flex-col h-[calc(100vh-270px)] bg-card rounded-lg shadow-lg overflow-hidden">
+      {/* The ChatFeed wrapper will grow to fill the available space */}
+      <div className="flex-grow relative">
+        {/* The ChatFeed's ScrollArea will be absolutely positioned to fill this wrapper */}
+        <ChatFeed messages={messages} isLoading={isLoading} />
+      </div>
+      {/* The ChatInput stays at the bottom */}
       <ChatInput onSendMessage={handleSendMessage} isLoading={isLoading} />
     </div>
   );
