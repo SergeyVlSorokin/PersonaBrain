@@ -117,7 +117,7 @@ export function SessionSettings({ session, onSessionUpdate }: SessionSettingsPro
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={isLoading || !form.formState.isDirty}>
+              <Button type="submit" variant="outline" disabled={isLoading || !form.formState.isDirty}>
                 {isLoading ? "Saving..." : "Save Changes"}
               </Button>
             </form>
