@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -83,8 +82,7 @@ export function ChatInterface({ session: initialSession, onChatUpdate }: ChatInt
   return (
     <div className="flex flex-col h-[calc(100vh-270px)] bg-card rounded-lg shadow-lg overflow-hidden">
       {/* The ChatFeed wrapper will grow to fill the available space */}
-      <div className="flex-grow relative">
-        {/* The ChatFeed's ScrollArea will be absolutely positioned to fill this wrapper */}
+      <div className="flex-grow overflow-hidden">
         <ChatFeed messages={messages} isLoading={isLoading} />
       </div>
       {/* The ChatInput stays at the bottom */}

@@ -12,19 +12,22 @@ interface ChatFeedProps {
 }
 
 export function ChatFeed({ messages, isLoading }: ChatFeedProps) {
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   useEffect(() => {
-    if (viewportRef.current) {
-      viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
-    }
-  }, [messages]);
+    // A small timeout allows the DOM to update before we try to scroll
+    const timer = setTimeout(scrollToBottom, 100);
+    return () => clearTimeout(timer);
+  }, [messages, isLoading]);
 
 
   return (
-    <ScrollArea className="absolute inset-0 w-full rounded-md border p-4 bg-background shadow-inner" ref={scrollAreaRef}>
-       <div ref={viewportRef}>
+    <ScrollArea className="h-full w-full rounded-md border p-4 bg-background shadow-inner">
+      <div className="space-y-4">
         {messages.length === 0 && !isLoading && (
           <div className="flex h-full flex-col items-center justify-center text-center p-8">
             <MessageSquareDashed className="w-16 h-16 text-muted-foreground mb-4" />
@@ -32,18 +35,18 @@ export function ChatFeed({ messages, isLoading }: ChatFeedProps) {
             <p className="text-muted-foreground">Send a message to begin brainstorming with your personas.</p>
           </div>
         )}
-        <div className="space-y-4">
-          {messages.map((msg) => (
-            <ChatMessageItem key={msg.id} message={msg} />
-          ))}
-          {isLoading && messages.length > 0 && (
+        {messages.map((msg) => (
+          <ChatMessageItem key={msg.id} message={msg} />
+        ))}
+        {isLoading && messages.length > 0 && (
             <div className="flex justify-center items-center p-4">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
               <p className="ml-2 text-muted-foreground">Personas are thinking...</p>
             </div>
           )}
-        </div>
       </div>
+      {/* This empty div is the target for our auto-scrolling */}
+      <div ref={messagesEndRef} />
     </ScrollArea>
   );
 }
