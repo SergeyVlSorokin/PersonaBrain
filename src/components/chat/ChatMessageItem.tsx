@@ -1,7 +1,8 @@
+
 "use client";
 
 import type { ChatMessage } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, getPersonaColorClass } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { User } from "lucide-react";
 
@@ -25,7 +26,7 @@ export function ChatMessageItem({ message }: ChatMessageItemProps) {
              <User className="h-5 w-5 text-primary" />
            </AvatarFallback>
         ) : (
-          <AvatarFallback className="bg-primary text-primary-foreground">
+          <AvatarFallback className={cn("text-primary-foreground", getPersonaColorClass(message.senderId))}>
             {message.senderName ? message.senderName.charAt(0).toUpperCase() : 'P'}
           </AvatarFallback>
         )}

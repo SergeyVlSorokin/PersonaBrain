@@ -18,6 +18,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { getPersonaColorClass, cn } from "@/lib/utils";
 
 interface PersonaCardProps {
   persona: Persona;
@@ -41,7 +42,7 @@ export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 flex-shrink-0">
-              <AvatarFallback className="bg-primary text-primary-foreground">
+              <AvatarFallback className={cn("text-primary-foreground", getPersonaColorClass(persona.id))}>
                 {persona.name ? persona.name.charAt(0).toUpperCase() : 'P'}
               </AvatarFallback>
             </Avatar>
