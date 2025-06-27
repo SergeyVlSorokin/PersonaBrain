@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { PlusCircle, MessageSquareText, Users, Trash2, Edit3, Brain, Search } from 'lucide-react';
+import { PlusCircle, MessageSquareText, Users, Trash2, Brain, Search } from 'lucide-react';
 import type { BrainstormingSession } from '@/lib/types';
 import { getAllSessions, deleteSession as deleteSessionFromStorage } from '@/lib/storage';
 import { formatDistanceToNow } from 'date-fns';
@@ -115,7 +115,7 @@ export default function DashboardPage() {
                     </div>
                   </CardContent>
                   <CardFooter className="flex justify-between items-center">
-                    <Button variant="outline" onClick={() => router.push(`/session/${session.id}`)} aria-label={`Open session ${session.name}`}>
+                    <Button variant="outline" onClick={() => router.push(`/session/${session.id}?tab=chat`)} aria-label={`Open session ${session.name}`}>
                        Open Session
                     </Button>
                     <div className="flex gap-2">
