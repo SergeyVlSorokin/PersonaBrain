@@ -11,7 +11,7 @@ import { ChatInterface } from '@/components/session/ChatInterface';
 import { SummaryGenerator } from '@/components/session/SummaryGenerator';
 import { SessionSettings } from '@/components/session/SessionSettings';
 import { Button } from '@/components/ui/button';
-import { Download, ArrowLeft, Users, MessageCircle, BookText, Settings } from 'lucide-react';
+import { ArrowLeft, Users, MessageCircle, BookText, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
@@ -68,24 +68,6 @@ export default function SessionPage() {
       }
     }
   };
-
-  const handleExportChat = () => {
-    if (!session) return;
-    const chatText = session.chatHistory
-      .map(msg => `${new Date(msg.timestamp).toLocaleString()} - ${msg.senderName}: ${msg.text}`)
-      .join('\n\n');
-    
-    const fullExport = `Session Name: ${session.name}\nSession Topic: ${session.topic}\nCreated At: ${new Date(session.createdAt).toLocaleString()}\n\nPersonas:\n${session.personas.map(p => `- ${p.name} (${p.role}): ${p.description}`).join('\n')}\n\nChat History:\n${chatText}`;
-
-    const blob = new Blob([fullExport], { type: 'text/plain;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `${session.name.replace(/\s+/g, '_')}_chat_export.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast({ title: "Chat Exported", description: "The chat history has been downloaded as a text file." });
-  };
   
   if (isLoading) {
     return <div className="flex justify-center items-center h-[calc(100vh-150px)]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div><p className="ml-3 text-lg">Loading session...</p></div>;
@@ -115,9 +97,6 @@ export default function SessionPage() {
             Created on: {new Date(session.createdAt).toLocaleDateString()}
           </p>
         </div>
-        <Button onClick={handleExportChat} variant="outline">
-          <Download className="mr-2 h-4 w-4" /> Export Chat
-        </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={(newTab) => {

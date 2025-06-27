@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { requestSummary } from '@/lib/actions/summaryActions';
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Lightbulb, Loader2 } from 'lucide-react';
+import { Lightbulb, Loader2, Download } from 'lucide-react';
 
 interface SummaryGeneratorProps {
   session: BrainstormingSession;
@@ -20,6 +20,24 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
   const [generatedSummary, setGeneratedSummary] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+
+  const handleExportChat = () => {
+    if (!session) return;
+    const chatText = session.chatHistory
+      .map(msg => `${new Date(msg.timestamp).toLocaleString()} - ${msg.senderName}: ${msg.text}`)
+      .join('\n\n');
+    
+    const fullExport = `Session Name: ${session.name}\nSession Topic: ${session.topic}\nCreated At: ${new Date(session.createdAt).toLocaleString()}\n\nPersonas:\n${session.personas.map(p => `- ${p.name} (${p.role}): ${p.description}`).join('\n')}\n\nChat History:\n${chatText}`;
+
+    const blob = new Blob([fullExport], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${session.name.replace(/\s+/g, '_')}_chat_export.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Chat Exported", description: "The chat history has been downloaded as a text file." });
+  };
 
   const handleSubmitSummaryRequest = async () => {
     if (!summaryRequest.trim()) {
@@ -49,6 +67,12 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
 
   return (
     <div className="space-y-6 py-6">
+       <div className="flex justify-end mb-4">
+        <Button onClick={handleExportChat} variant="outline">
+          <Download className="mr-2 h-4 w-4" /> Export Chat
+        </Button>
+      </div>
+      
        <h2 className="text-2xl font-headline font-semibold mb-2 flex items-center"><Lightbulb className="mr-3 h-7 w-7 text-primary" /> Session Summary</h2>
        <p className="text-muted-foreground mb-6">
          Request an AI-generated summary of your brainstorming session. Be specific for better results!
@@ -85,7 +109,7 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
           </CardHeader>
           <CardContent>
             <ScrollArea className="h-[300px] w-full rounded-md border p-4 bg-muted/30">
-              <pre className="whitespace-pre-wrap text-sm font-body leading-relaxed">{generatedSummary}</pre>
+              <pre className="whitespace-pre-wrap text-sm font-sans leading-relaxed">{generatedSummary}</pre>
             </ScrollArea>
           </CardContent>
         </Card>
