@@ -63,7 +63,12 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
           disabled={isLoading}
           aria-label="Summary request input"
         />
-        <Button onClick={handleSubmitSummaryRequest} disabled={isLoading || !summaryRequest.trim()} className="w-full sm:w-auto">
+        <Button
+          onClick={handleSubmitSummaryRequest}
+          disabled={isLoading || !summaryRequest.trim()}
+          variant="outline"
+          className="w-full sm:w-auto"
+        >
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating Summary...
