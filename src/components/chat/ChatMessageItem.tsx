@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { ChatMessage } from "@/lib/types";
@@ -32,13 +31,15 @@ export function ChatMessageItem({ message }: ChatMessageItemProps) {
         )}
       </Avatar>
       <div className="flex-1 space-y-1">
-        <p className="font-semibold text-sm">
-          {message.senderName}
-        </p>
+        <div className="flex items-baseline gap-2">
+          <p className="font-semibold text-sm">
+            {message.senderName}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </p>
+        </div>
         <p className="text-sm whitespace-pre-wrap break-words">{message.text}</p>
-        <p className="text-xs opacity-70 text-muted-foreground">
-          {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-        </p>
       </div>
     </div>
   );
