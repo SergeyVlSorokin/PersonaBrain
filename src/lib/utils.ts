@@ -23,16 +23,17 @@ function stringToHash(str: string): number {
 
 /**
  * Assigns a consistent color class from a predefined palette based on a persona's ID.
+ * This uses direct Tailwind color classes to avoid issues with CSS variables or purging.
  * @param personaId The unique identifier for the persona.
- * @returns A Tailwind CSS class string with background and text color (e.g., 'bg-chart-1 text-chart-1-foreground').
+ * @returns A Tailwind CSS class string with background and text color.
  */
 export function getPersonaColorClass(personaId: string): string {
   const colorClasses = [
-    'bg-chart-1 text-chart-1-foreground',
-    'bg-chart-2 text-chart-2-foreground',
-    'bg-chart-3 text-chart-3-foreground',
-    'bg-chart-4 text-chart-4-foreground',
-    'bg-chart-5 text-chart-5-foreground',
+    'bg-sky-500 text-white',      // Sky Blue
+    'bg-amber-500 text-white',    // Amber
+    'bg-emerald-500 text-white',  // Emerald Green
+    'bg-rose-500 text-white',     // Rose
+    'bg-indigo-500 text-white',   // Indigo
   ];
   const hash = stringToHash(personaId);
   const index = Math.abs(hash) % colorClasses.length;
