@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Settings } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 const sessionSettingsSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters.").max(100, "Name must be 100 characters or less."),
@@ -84,6 +85,12 @@ export function SessionSettings({ session, onSessionUpdate }: SessionSettingsPro
       </p>
       <Card>
         <CardContent className="pt-6">
+          <div className="mb-6">
+            <p className="text-sm text-muted-foreground">
+                Created on: {new Date(session.createdAt).toLocaleDateString()}
+            </p>
+          </div>
+          <Separator className="mb-6"/>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField

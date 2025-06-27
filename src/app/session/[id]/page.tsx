@@ -93,9 +93,6 @@ export default function SessionPage() {
             <ArrowLeft className="mr-1 h-4 w-4" /> Back to Dashboard
           </Link>
           <h1 className="text-3xl font-headline font-bold text-primary truncate" title={session.topic}>{session.name}</h1>
-          <p className="text-sm text-muted-foreground">
-            Created on: {new Date(session.createdAt).toLocaleDateString()}
-          </p>
         </div>
       </div>
 
