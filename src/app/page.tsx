@@ -46,7 +46,7 @@ export default function DashboardPage() {
   };
 
   const filteredSessions = sessions.filter(session =>
-    session.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (session.name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
     session.topic.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -100,7 +100,9 @@ export default function DashboardPage() {
                 <Card key={session.id} className="flex flex-col justify-between hover:shadow-xl transition-shadow">
                   <CardHeader>
                     <CardTitle className="font-headline text-xl truncate" title={session.topic}>
-                      {session.name}
+                      <Link href={`/session/${session.id}?tab=chat`} className="hover:underline">
+                        {session.name}
+                      </Link>
                     </CardTitle>
                     <CardDescription>
                       Last modified {formatDistanceToNow(new Date(session.lastModified), { addSuffix: true })}
