@@ -94,7 +94,6 @@ export async function processUserMessage({
         senderName: persona.name,
         text: aiOutput.replyText,
         timestamp: new Date().toISOString(),
-        avatarUrl: `https://placehold.co/40x40/E0E0E0/000000?text=${persona.name.substring(0, 1).toUpperCase()}`
       };
       newMessagesThisTurn.push(personaMessage);
       // Update historyForAI for the next persona in the same turn
@@ -112,7 +111,6 @@ export async function processUserMessage({
         senderName: persona.name,
         text: `I'm having a bit of trouble formulating a thought right now. (Error: ${error instanceof Error ? error.message.substring(0,100) : 'AI generation failed'})`,
         timestamp: new Date().toISOString(),
-        avatarUrl: `https://placehold.co/40x40/E0E0E0/000000?text=${persona.name.substring(0, 1).toUpperCase()}`
       };
       newMessagesThisTurn.push(errorMessage);
        historyForAI.push({ senderName: persona.name, text: errorMessage.text });

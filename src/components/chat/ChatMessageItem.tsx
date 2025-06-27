@@ -2,8 +2,8 @@
 
 import type { ChatMessage } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Bot } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { User } from "lucide-react";
 
 interface ChatMessageItemProps {
   message: ChatMessage;
@@ -25,12 +25,9 @@ export function ChatMessageItem({ message }: ChatMessageItemProps) {
              <User className="h-5 w-5 text-primary" />
            </AvatarFallback>
         ) : (
-          <>
-            <AvatarImage src={message.avatarUrl} alt={message.senderName} />
-            <AvatarFallback className="bg-muted">
-                <Bot className="h-5 w-5 text-primary" />
-            </AvatarFallback>
-          </>
+          <AvatarFallback className="bg-primary text-primary-foreground">
+            {message.senderName ? message.senderName.charAt(0).toUpperCase() : 'P'}
+          </AvatarFallback>
         )}
       </Avatar>
       <div className="flex-1 space-y-1">

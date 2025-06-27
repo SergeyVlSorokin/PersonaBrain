@@ -13,7 +13,6 @@ export interface ChatMessage {
   senderName: string; // "You" or persona.name
   text: string;
   timestamp: string; // ISO string
-  avatarUrl?: string; // Optional: URL for persona avatar image
 }
 
 export interface BrainstormingSession {

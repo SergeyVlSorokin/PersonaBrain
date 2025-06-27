@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import type { Persona } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Edit3, Trash2, UserCircle } from "lucide-react";
+import { Edit3, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 interface PersonaCardProps {
   persona: Persona;
@@ -39,7 +40,11 @@ export function PersonaCard({ persona, onEdit, onDelete }: PersonaCardProps) {
       <CardHeader>
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <UserCircle className="w-10 h-10 text-primary flex-shrink-0" />
+            <Avatar className="h-10 w-10 flex-shrink-0">
+              <AvatarFallback className="bg-primary text-primary-foreground">
+                {persona.name ? persona.name.charAt(0).toUpperCase() : 'P'}
+              </AvatarFallback>
+            </Avatar>
             <div>
               <CardTitle className="text-xl font-headline">{persona.name}</CardTitle>
               <CardDescription className="text-sm text-muted-foreground">{persona.role}</CardDescription>
