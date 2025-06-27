@@ -1,5 +1,5 @@
 
-import type { BrainstormingSession, Persona } from './types';
+import type { BrainstormingSession, Persona, Summary } from './types';
 
 const SESSIONS_KEY = 'personaBrainSessions_v1'; // Added versioning to key
 
@@ -83,6 +83,7 @@ export function getAllSessions(): BrainstormingSession[] {
       lastModified: (s.lastModified && typeof s.lastModified === 'string') ? s.lastModified : new Date().toISOString(),
       personas: sanitizedPersonas,
       chatHistory: (s.chatHistory && Array.isArray(s.chatHistory) ? s.chatHistory : []), // Basic check for chatHistory
+      summaries: (s.summaries && Array.isArray(s.summaries) ? s.summaries : []),
     };
   }).sort((a: BrainstormingSession, b: BrainstormingSession) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
   
@@ -105,6 +106,7 @@ export function getSessionById(sessionId: string): BrainstormingSession | null {
   if (session) {
     session.personas = session.personas || [];
     session.chatHistory = session.chatHistory || [];
+    session.summaries = session.summaries || [];
   }
   return session;
 }
@@ -136,6 +138,7 @@ export function saveSession(session: BrainstormingSession): boolean {
     lastModified: new Date().toISOString(), 
     personas: sanitizedPersonasToSave,
     chatHistory: (session.chatHistory && Array.isArray(session.chatHistory) ? session.chatHistory : []),
+    summaries: (session.summaries && Array.isArray(session.summaries) ? session.summaries : []),
   };
 
   const existingIndex = sessions.findIndex(s => s.id === sessionToSave.id);

@@ -15,6 +15,13 @@ export interface ChatMessage {
   timestamp: string; // ISO string
 }
 
+export interface Summary {
+  id: string;
+  request: string;
+  summary: string;
+  createdAt: string; // ISO string
+}
+
 export interface BrainstormingSession {
   id: string;
   name: string;
@@ -23,4 +30,5 @@ export interface BrainstormingSession {
   personas: Persona[];
   chatHistory: ChatMessage[];
   lastModified: string; // ISO string
+  summaries?: Summary[];
 }
