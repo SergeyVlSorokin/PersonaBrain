@@ -66,14 +66,25 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
   };
 
   return (
-    <div className="space-y-6 py-6">
-       <div className="flex justify-end mb-4">
-        <Button onClick={handleExportChat} variant="outline">
-          <Download className="mr-2 h-4 w-4" /> Export Chat
-        </Button>
+    <div className="space-y-8 py-6">
+      <div className="space-y-4">
+        <h2 className="text-2xl font-headline font-semibold flex items-center">
+            <Download className="mr-3 h-7 w-7 text-primary" /> Export Full Session
+        </h2>
+        <p className="text-muted-foreground">
+            Download the complete session history, including personas and all messages, as a text file.
+        </p>
+        <div className="flex justify-start">
+            <Button onClick={handleExportChat} variant="outline">
+              <Download className="mr-2 h-4 w-4" /> Export Chat
+            </Button>
+        </div>
       </div>
       
-       <h2 className="text-2xl font-headline font-semibold mb-2 flex items-center"><Lightbulb className="mr-3 h-7 w-7 text-primary" /> Session Summary</h2>
+      <div className="w-full border-t"></div>
+
+      <div className="space-y-6">
+       <h2 className="text-2xl font-headline font-semibold mb-2 flex items-center"><Lightbulb className="mr-3 h-7 w-7 text-primary" /> AI-Powered Summary</h2>
        <p className="text-muted-foreground mb-6">
          Request an AI-generated summary of your brainstorming session. Be specific for better results!
        </p>
@@ -114,6 +125,7 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
           </CardContent>
         </Card>
       )}
+      </div>
     </div>
   );
 }
