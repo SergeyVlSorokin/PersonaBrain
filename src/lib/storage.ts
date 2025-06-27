@@ -73,9 +73,12 @@ export function getAllSessions(): BrainstormingSession[] {
         description: typeof p.description === 'string' ? p.description : 'No description available.',
       }));
 
+    const topic = (s.topic && typeof s.topic === 'string') ? s.topic : "Untitled Session";
+    
     return {
       id: (s.id && typeof s.id === 'string') ? s.id : generateId(),
-      topic: (s.topic && typeof s.topic === 'string') ? s.topic : "Untitled Session",
+      name: (s.name && typeof s.name === 'string') ? s.name : topic,
+      topic: topic,
       createdAt: (s.createdAt && typeof s.createdAt === 'string') ? s.createdAt : new Date().toISOString(),
       lastModified: (s.lastModified && typeof s.lastModified === 'string') ? s.lastModified : new Date().toISOString(),
       personas: sanitizedPersonas,
@@ -124,9 +127,11 @@ export function saveSession(session: BrainstormingSession): boolean {
       description: typeof p.description === 'string' ? p.description : 'No description available.',
     }));
 
+  const topicToSave = (session.topic && typeof session.topic === 'string') ? session.topic : "Untitled Session";
   const sessionToSave: BrainstormingSession = {
     id: (session.id && typeof session.id === 'string') ? session.id : generateId(),
-    topic: (session.topic && typeof session.topic === 'string') ? session.topic : "Untitled Session",
+    name: (session.name && typeof session.name === 'string') ? session.name : topicToSave,
+    topic: topicToSave,
     createdAt: (session.createdAt && typeof session.createdAt === 'string') ? session.createdAt : new Date().toISOString(),
     lastModified: new Date().toISOString(), 
     personas: sanitizedPersonasToSave,

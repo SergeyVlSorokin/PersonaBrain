@@ -4,6 +4,7 @@ import { generateId, getSessionById, saveSession } from '@/lib/storage';
 import type { BrainstormingSession, Persona } from '@/lib/types';
 import { generatePersonas as genAIPersonas, type GeneratePersonasInput } from '@/ai/flows/generate-personas';
 import { generateAddOnPersona as genAIAddonPersona, type GenerateAddOnPersonaInput } from '@/ai/flows/add-on-persona';
+import { generateSessionName } from '@/ai/flows/generate-session-name';
 
 export async function createNewSessionWithPersonas(topic: string, numPersonas: number): Promise<BrainstormingSession> {
   if (!topic.trim()) {
@@ -13,18 +14,17 @@ export async function createNewSessionWithPersonas(topic: string, numPersonas: n
     throw new Error('Number of personas must be between 1 and 5.');
   }
 
-  const aiInput: GeneratePersonasInput = {
-    topicDescription: topic,
-    numberOfPersonas: numPersonas,
-  };
+  // Generate session name and personas in parallel to save time
+  const [sessionNameResult, personasResult] = await Promise.all([
+    generateSessionName({ topicDescription: topic }),
+    genAIPersonas({ topicDescription: topic, numberOfPersonas: numPersonas })
+  ]).catch(error => {
+    console.error("AI Generation failed (name or personas):", error);
+    throw new Error("Failed to generate session details. The AI model might be unavailable or the request timed out.");
+  });
 
-  let generatedPersonasOutput;
-  try {
-    generatedPersonasOutput = await genAIPersonas(aiInput);
-  } catch (error) {
-    console.error("AI Persona generation failed:", error);
-    throw new Error("Failed to generate personas. The AI model might be unavailable or the request timed out.");
-  }
+  const sessionName = sessionNameResult.sessionName;
+  let generatedPersonasOutput = personasResult;
   
   if (!generatedPersonasOutput || generatedPersonasOutput.length === 0) {
      console.warn("AI returned no personas, creating placeholders.");
@@ -37,6 +37,7 @@ export async function createNewSessionWithPersonas(topic: string, numPersonas: n
 
   const newSession: BrainstormingSession = {
     id: generateId(),
+    name: sessionName,
     topic,
     createdAt: new Date().toISOString(),
     lastModified: new Date().toISOString(),
@@ -83,4 +84,3 @@ export async function removePersonaFromSessionServerAction(personaId: string): P
 
   return { personaId };
 }
-

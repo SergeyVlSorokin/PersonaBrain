@@ -17,6 +17,7 @@ export interface ChatMessage {
 
 export interface BrainstormingSession {
   id: string;
+  name: string;
   topic: string;
   createdAt: string; // ISO string
   personas: Persona[];

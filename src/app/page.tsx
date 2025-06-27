@@ -46,6 +46,7 @@ export default function DashboardPage() {
   };
 
   const filteredSessions = sessions.filter(session =>
+    session.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     session.topic.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -74,7 +75,7 @@ export default function DashboardPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 type="text"
-                placeholder="Search sessions by topic..."
+                placeholder="Search sessions by name or topic..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 w-full sm:w-1/2 lg:w-1/3"
@@ -99,7 +100,7 @@ export default function DashboardPage() {
                 <Card key={session.id} className="flex flex-col justify-between hover:shadow-xl transition-shadow">
                   <CardHeader>
                     <CardTitle className="font-headline text-xl truncate" title={session.topic}>
-                      {session.topic}
+                      {session.name}
                     </CardTitle>
                     <CardDescription>
                       Last modified {formatDistanceToNow(new Date(session.lastModified), { addSuffix: true })}
@@ -114,16 +115,16 @@ export default function DashboardPage() {
                     </div>
                   </CardContent>
                   <CardFooter className="flex justify-between items-center">
-                    <Button variant="outline" onClick={() => router.push(`/session/${session.id}`)} aria-label={`Open session ${session.topic}`}>
+                    <Button variant="outline" onClick={() => router.push(`/session/${session.id}`)} aria-label={`Open session ${session.name}`}>
                        Open Session
                     </Button>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="icon" onClick={() => router.push(`/session/${session.id}?tab=personas`)} aria-label={`Edit session ${session.topic}`}>
-                        <Edit3 className="h-4 w-4" />
+                      <Button variant="outline" size="icon" onClick={() => router.push(`/session/${session.id}?tab=personas`)} aria-label={`Edit personas for session ${session.name}`}>
+                        <Users className="h-4 w-4" />
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="destructive" size="icon" aria-label={`Delete session ${session.topic}`}>
+                          <Button variant="destructive" size="icon" aria-label={`Delete session ${session.name}`}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </AlertDialogTrigger>
@@ -131,7 +132,7 @@ export default function DashboardPage() {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This action cannot be undone. This will permanently delete the session "{session.topic}" and all its data.
+                              This action cannot be undone. This will permanently delete the session "{session.name}" and all its data.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>

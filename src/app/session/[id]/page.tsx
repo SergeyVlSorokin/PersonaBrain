@@ -9,8 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PersonaManager } from '@/components/session/PersonaManager';
 import { ChatInterface } from '@/components/session/ChatInterface';
 import { SummaryGenerator } from '@/components/session/SummaryGenerator';
+import { SessionSettings } from '@/components/session/SessionSettings';
 import { Button } from '@/components/ui/button';
-import { Download, ArrowLeft, Users, MessageCircle, BookText } from 'lucide-react';
+import { Download, ArrowLeft, Users, MessageCircle, BookText, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
@@ -25,12 +26,9 @@ export default function SessionPage() {
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || "personas");
 
   const sessionId = Array.isArray(params.id) ? params.id[0] : params.id;
-  // console.log(`SessionPage: Initial render. Session ID from params: ${sessionId}`);
 
   const loadSession = useCallback(() => {
-    // console.log(`SessionPage: loadSession called for ID: ${sessionId}`);
     if (!sessionId) {
-      // console.log("SessionPage: loadSession - No session ID, setting isLoading false.");
       setIsLoading(false);
       return;
     }
@@ -38,7 +36,6 @@ export default function SessionPage() {
     const loadedSession = getSessionById(sessionId as string);
     
     if (loadedSession) {
-      // console.log("SessionPage: loadSession - Session found in storage:", loadedSession);
       setSession(loadedSession);
     } else {
       console.error(`SessionPage: Session ID '${sessionId}' not found in storage during loadSession.`);
@@ -49,32 +46,24 @@ export default function SessionPage() {
   }, [sessionId, router, toast]);
 
   useEffect(() => {
-    // console.log("SessionPage: useEffect [loadSession] triggered.");
     loadSession();
   }, [loadSession]);
 
   useEffect(() => {
     const tab = searchParams.get('tab');
-    // console.log(`SessionPage: useEffect [searchParams] - Tab from searchParams: ${tab}`);
-    if (tab && (tab === "personas" || tab === "chat" || tab === "summary")) {
+    if (tab && ["personas", "chat", "summary", "settings"].includes(tab)) {
       setActiveTab(tab);
     }
   }, [searchParams]);
 
-
   const handleSessionUpdate = (updatedSession: BrainstormingSession) => {
-    console.log("SessionPage: handleSessionUpdate called with updated session ID:", updatedSession.id, "persona count:", updatedSession.personas.length);
     setSession(updatedSession);
-    // saveSession(updatedSession); // Removed redundant save, PersonaManager handles saving its changes.
-    console.log("SessionPage: handleSessionUpdate - local component state updated.");
   };
   
   const handleChatUpdate = (newMessagesThisTurn: ChatMessageType[]) => {
-    // console.log("SessionPage: handleChatUpdate called.");
     if (session) {
       const updatedSession = getSessionById(session.id); 
       if (updatedSession) {
-        // console.log("SessionPage: handleChatUpdate - re-fetched session from storage:", updatedSession);
         setSession(updatedSession);
       }
     }
@@ -86,26 +75,23 @@ export default function SessionPage() {
       .map(msg => `${new Date(msg.timestamp).toLocaleString()} - ${msg.senderName}: ${msg.text}`)
       .join('\n\n');
     
-    const fullExport = `Session Topic: ${session.topic}\nCreated At: ${new Date(session.createdAt).toLocaleString()}\n\nPersonas:\n${session.personas.map(p => `- ${p.name} (${p.role}): ${p.description}`).join('\n')}\n\nChat History:\n${chatText}`;
+    const fullExport = `Session Name: ${session.name}\nSession Topic: ${session.topic}\nCreated At: ${new Date(session.createdAt).toLocaleString()}\n\nPersonas:\n${session.personas.map(p => `- ${p.name} (${p.role}): ${p.description}`).join('\n')}\n\nChat History:\n${chatText}`;
 
     const blob = new Blob([fullExport], { type: 'text/plain;charset=utf-8' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `${session.topic.replace(/\s+/g, '_')}_chat_export.txt`;
+    link.download = `${session.name.replace(/\s+/g, '_')}_chat_export.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     toast({ title: "Chat Exported", description: "The chat history has been downloaded as a text file." });
   };
   
-  // console.log(`SessionPage: Rendering. isLoading: ${isLoading}, session ID: ${session?.id}, session topic: ${session?.topic}, session persona count: ${session?.personas?.length}`);
-
   if (isLoading) {
     return <div className="flex justify-center items-center h-[calc(100vh-150px)]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div><p className="ml-3 text-lg">Loading session...</p></div>;
   }
 
   if (!session) {
-    // console.error(`SessionPage: Rendering 'Session Not Found' UI because session state is null and not loading. Session ID attempted: ${sessionId}`);
     return (
       <div className="text-center py-10">
         <h1 className="text-2xl font-bold mb-4">Session Not Found</h1>
@@ -124,7 +110,7 @@ export default function SessionPage() {
           <Link href="/" className="text-sm text-primary hover:underline flex items-center mb-1">
             <ArrowLeft className="mr-1 h-4 w-4" /> Back to Dashboard
           </Link>
-          <h1 className="text-3xl font-headline font-bold text-primary truncate" title={session.topic}>{session.topic}</h1>
+          <h1 className="text-3xl font-headline font-bold text-primary truncate" title={session.topic}>{session.name}</h1>
           <p className="text-sm text-muted-foreground">
             Created on: {new Date(session.createdAt).toLocaleDateString()}
           </p>
@@ -138,7 +124,7 @@ export default function SessionPage() {
         setActiveTab(newTab);
         router.push(`/session/${sessionId}?tab=${newTab}`, { scroll: false });
       }} className="w-full">
-        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-12">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto sm:h-12">
           <TabsTrigger value="personas" className="py-2.5 text-base">
             <Users className="mr-2 h-5 w-5" /> Personas ({session.personas.length})
           </TabsTrigger>
@@ -147,6 +133,9 @@ export default function SessionPage() {
           </TabsTrigger>
           <TabsTrigger value="summary" className="py-2.5 text-base">
             <BookText className="mr-2 h-5 w-5" /> Summary
+          </TabsTrigger>
+           <TabsTrigger value="settings" className="py-2.5 text-base">
+            <Settings className="mr-2 h-5 w-5" /> Settings
           </TabsTrigger>
         </TabsList>
 
@@ -159,8 +148,10 @@ export default function SessionPage() {
         <TabsContent value="summary" className="mt-6">
           <SummaryGenerator session={session} />
         </TabsContent>
+         <TabsContent value="settings" className="mt-6">
+          <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
+        </TabsContent>
       </Tabs>
     </div>
   );
 }
-
