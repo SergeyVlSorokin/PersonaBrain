@@ -275,7 +275,7 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
                 </FormItem>
               )}
             />
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" variant="outline" disabled={isLoading || !addonForm.watch('prompt')?.trim()}>
               {isLoading ? "Generating..." : <><UserPlus className="mr-2 h-4 w-4" /> Generate & Add Persona</>}
             </Button>
           </form>
