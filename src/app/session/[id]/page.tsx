@@ -85,6 +85,8 @@ export default function SessionPage() {
     );
   }
 
+  const triggerStyles = "flex flex-col h-24 justify-center items-center gap-2 p-2 rounded-lg bg-muted text-muted-foreground transition-colors duration-200 data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-md";
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -105,20 +107,20 @@ export default function SessionPage() {
         className="w-full"
       >
         <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6">
-          <TabsList className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-1 md:w-auto">
-            <TabsTrigger value="personas" className="flex flex-col h-24 justify-center items-center gap-2 p-2">
+          <TabsList className="grid w-full grid-cols-2 gap-2 bg-transparent p-0 sm:grid-cols-4 md:grid-cols-1 md:w-auto">
+            <TabsTrigger value="personas" className={triggerStyles}>
               <Users className="h-8 w-8" />
               <span className="text-xs text-center">Personas ({session.personas.length})</span>
             </TabsTrigger>
-            <TabsTrigger value="chat" className="flex flex-col h-24 justify-center items-center gap-2 p-2">
+            <TabsTrigger value="chat" className={triggerStyles}>
                <MessageCircle className="h-8 w-8" />
                <span className="text-xs text-center">Chat</span>
             </TabsTrigger>
-            <TabsTrigger value="summary" className="flex flex-col h-24 justify-center items-center gap-2 p-2">
+            <TabsTrigger value="summary" className={triggerStyles}>
               <BookText className="h-8 w-8" />
               <span className="text-xs text-center">Summary</span>
             </TabsTrigger>
-             <TabsTrigger value="settings" className="flex flex-col h-24 justify-center items-center gap-2 p-2">
+             <TabsTrigger value="settings" className={triggerStyles}>
               <Settings className="h-8 w-8" />
               <span className="text-xs text-center">Settings</span>
             </TabsTrigger>
