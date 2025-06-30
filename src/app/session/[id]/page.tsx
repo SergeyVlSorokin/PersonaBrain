@@ -96,37 +96,49 @@ export default function SessionPage() {
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={(newTab) => {
-        setActiveTab(newTab);
-        router.push(`/session/${sessionId}?tab=${newTab}`, { scroll: false });
-      }} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto sm:h-12">
-          <TabsTrigger value="personas" className="py-2.5 text-base">
-            <Users className="mr-2 h-5 w-5" /> Personas ({session.personas.length})
-          </TabsTrigger>
-          <TabsTrigger value="chat" className="py-2.5 text-base">
-             <MessageCircle className="mr-2 h-5 w-5" /> Chat
-          </TabsTrigger>
-          <TabsTrigger value="summary" className="py-2.5 text-base">
-            <BookText className="mr-2 h-5 w-5" /> Summary
-          </TabsTrigger>
-           <TabsTrigger value="settings" className="py-2.5 text-base">
-            <Settings className="mr-2 h-5 w-5" /> Settings
-          </TabsTrigger>
-        </TabsList>
+      <Tabs 
+        value={activeTab} 
+        onValueChange={(newTab) => {
+          setActiveTab(newTab);
+          router.push(`/session/${sessionId}?tab=${newTab}`, { scroll: false });
+        }} 
+        className="w-full"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6">
+          <TabsList className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-1 md:w-auto">
+            <TabsTrigger value="personas" className="flex flex-col h-24 justify-center items-center gap-2 p-2">
+              <Users className="h-8 w-8" />
+              <span className="text-xs text-center">Personas ({session.personas.length})</span>
+            </TabsTrigger>
+            <TabsTrigger value="chat" className="flex flex-col h-24 justify-center items-center gap-2 p-2">
+               <MessageCircle className="h-8 w-8" />
+               <span className="text-xs text-center">Chat</span>
+            </TabsTrigger>
+            <TabsTrigger value="summary" className="flex flex-col h-24 justify-center items-center gap-2 p-2">
+              <BookText className="h-8 w-8" />
+              <span className="text-xs text-center">Summary</span>
+            </TabsTrigger>
+             <TabsTrigger value="settings" className="flex flex-col h-24 justify-center items-center gap-2 p-2">
+              <Settings className="h-8 w-8" />
+              <span className="text-xs text-center">Settings</span>
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="personas" className="mt-6">
-          <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
-        </TabsContent>
-        <TabsContent value="chat" className="mt-2">
-          <ChatInterface session={session} onChatUpdate={handleChatUpdate} />
-        </TabsContent>
-        <TabsContent value="summary" className="mt-6">
-          <SummaryGenerator session={session} />
-        </TabsContent>
-         <TabsContent value="settings" className="mt-6">
-          <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
-        </TabsContent>
+          <div className="w-full">
+            <TabsContent value="personas" className="mt-0">
+              <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
+            </TabsContent>
+            <TabsContent value="chat" className="mt-0">
+              <ChatInterface session={session} onChatUpdate={handleChatUpdate} />
+            </TabsContent>
+            <TabsContent value="summary" className="mt-0">
+              <SummaryGenerator session={session} />
+            </TabsContent>
+            <TabsContent value="settings" className="mt-0">
+              <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
+            </TabsContent>
+          </div>
+        </div>
       </Tabs>
     </div>
   );
