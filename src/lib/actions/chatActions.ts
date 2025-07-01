@@ -49,27 +49,24 @@ export async function processUserMessage({
   const newMessagesThisTurn: ChatMessage[] = [userMessage];
   
   // Determine which personas should reply
-  // Regex now allows hyphens and is case-insensitive.
   const mentionRegex = /@([\w-]+)/gi;
   const mentions = messageText.match(mentionRegex);
-  let personasToReply: Persona[] = [];
+  let personasToReply: Persona[];
 
   if (mentions && mentions.length > 0) {
     // If @-mentions are present, only those mentioned will reply.
     const mentionedNames = mentions.map(mention => mention.substring(1).toLowerCase());
+    const personasToReplySet = new Set<Persona>();
 
     personas.forEach(persona => {
       const personaNameLower = persona.name.toLowerCase();
       // Match if the persona's name starts with a mentioned name.
       // This allows `@Sarah` to match a persona named "Sarah Miller".
       if (mentionedNames.some(mentionedName => personaNameLower.startsWith(mentionedName))) {
-        // Avoid adding duplicates if a persona is matched by multiple mentions
-        if (!personasToReply.find(p => p.id === persona.id)) {
-            personasToReply.push(persona);
-        }
+        personasToReplySet.add(persona);
       }
     });
-    // If a user tries to mention someone but it doesn't match, no persona will reply. This is intended.
+    personasToReply = Array.from(personasToReplySet);
 
   } else {
     // If there are no @-mentions, all personas will reply.
