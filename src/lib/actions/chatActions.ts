@@ -1,3 +1,4 @@
+
 'use server';
 import { generateId } from '@/lib/storage';
 import type { ChatMessage, Persona } from '@/lib/types';
@@ -69,13 +70,16 @@ export async function processUserMessage({
     personasToReply = [...personas];
   }
 
+  // Final defense against any duplicates. This creates a unique list of personas based on their ID.
+  const uniquePersonasToReply = Array.from(new Map(personasToReply.map(p => [p.id, p])).values());
+
   // Prepare a simplified version of chat history for the AI prompt (e.g., last 10 messages)
   const historyForAI = [...existingChatHistory, userMessage] // include current user message
     .slice(-10) // Take last 10 messages for context
     .map(msg => ({ senderName: msg.senderName, text: msg.text }));
 
   // Generate replies from personas using the new AI flow
-  for (const persona of personasToReply) {
+  for (const persona of uniquePersonasToReply) {
     try {
       const aiInput: GeneratePersonaChatReplyInput = {
         personaName: persona.name,
