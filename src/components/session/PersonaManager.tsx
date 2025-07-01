@@ -1,10 +1,9 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { BrainstormingSession, Persona } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PersonaCard } from './PersonaCard';
 import { PersonaForm } from './PersonaForm';
@@ -16,7 +15,7 @@ import {
 } from '@/lib/actions/personaActions';
 import { getSessionById, saveSession, generateId } from '@/lib/storage';
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Bot, Edit, Trash2, Users } from 'lucide-react';
+import { UserPlus, Bot, Users } from 'lucide-react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -28,17 +27,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-
 
 const addonPromptSchema = z.object({
   prompt: z.string().min(5, { message: "Prompt must be at least 5 characters." }).max(150),
@@ -62,74 +50,66 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
     defaultValues: { prompt: "" },
   });
 
-  // Log when PersonaManager receives a new session prop or re-renders
-  useEffect(() => {
-    // console.log(`PersonaManager: Re-rendered or session prop updated. Session ID: ${currentSessionData.id}, Persona count: ${currentSessionData.personas.length}`);
-  }, [currentSessionData]);
-
-
   const handleEditPersona = (persona: Persona) => {
-    // console.log("PersonaManager: handleEditPersona called for", persona);
     setEditingPersona(persona);
     setShowPersonaForm(true);
   };
 
   const handleDeletePersona = async (personaId: string) => {
-    // console.log(`PersonaManager: handleDeletePersona started for ID: ${personaId}. Current session ID: ${currentSessionData.id}`);
     setIsLoading(true);
     try {
-      // console.log(`PersonaManager: handleDeletePersona - Calling removePersonaFromSessionServerAction for ID: ${personaId}`);
       await removePersonaFromSessionServerAction(personaId);
-      // console.log(`PersonaManager: handleDeletePersona - Server action for ${personaId} completed.`);
 
       const existingSession = getSessionById(currentSessionData.id);
       if (!existingSession) {
-        console.error("PersonaManager: handleDeletePersona - Session not found in storage for deletion. ID:", currentSessionData.id);
         throw new Error("Session not found in storage for deletion.");
       }
-      // console.log(`PersonaManager: handleDeletePersona - Fetched existing session from storage. Original persona count: ${existingSession.personas.length}`);
       
       const updatedPersonas = existingSession.personas.filter(p => p.id !== personaId);
-      // console.log(`PersonaManager: handleDeletePersona - Personas filtered. Persona ID to delete: ${personaId}. New count: ${updatedPersonas.length}`);
-      
       const updatedSession = { ...existingSession, personas: updatedPersonas, lastModified: new Date().toISOString() };
       
-      // console.log(`PersonaManager: handleDeletePersona - Attempting to save updated session to localStorage.`);
       if (!saveSession(updatedSession)) {
-        console.error("PersonaManager: handleDeletePersona - Failed to save session to localStorage after deleting persona.");
         throw new Error("Failed to save session to localStorage after deleting persona.");
       }
-      // console.log(`PersonaManager: handleDeletePersona - Session saved to localStorage. Calling onSessionUpdate with new persona count: ${updatedSession.personas.length}.`);
       
       onSessionUpdate(updatedSession);
       toast({ title: "Persona Deleted", description: "The persona has been removed from the session." });
     } catch (error) {
-      console.error("PersonaManager: handleDeletePersona - Error caught:", error);
+      console.error("Error deleting persona:", error);
       toast({ title: "Error", description: `Failed to delete persona: ${error instanceof Error ? error.message : String(error)}`, variant: "destructive" });
     } finally {
       setIsLoading(false);
-      // console.log(`PersonaManager: handleDeletePersona finished for ID: ${personaId}`);
     }
   };
 
   const handlePersonaFormSubmit = async (data: { name: string, role: string, description: string }) => {
-    // console.log("PersonaManager: handlePersonaFormSubmit started. Editing persona:", editingPersona, "Data:", data);
+    // Check for duplicate names before proceeding
+    const isNameTaken = currentSessionData.personas.some(p => 
+      p.name.trim().toLowerCase() === data.name.trim().toLowerCase() && // case-insensitive check
+      (!editingPersona || p.id !== editingPersona.id) // if editing, ignore the persona being edited
+    );
+
+    if (isNameTaken) {
+      toast({
+        title: "Name Already Exists",
+        description: `A persona named "${data.name}" is already in this session. Please use a unique name.`,
+        variant: "destructive",
+      });
+      return; // Stop the submission
+    }
+
     setIsLoading(true);
     try {
       if (editingPersona) { 
-        // console.log("PersonaManager: handlePersonaFormSubmit - Editing existing persona ID:", editingPersona.id);
         const { personaId, updates } = await updatePersonaInSessionServerAction(editingPersona.id, data);
-        // console.log("PersonaManager: handlePersonaFormSubmit - Server action (update) completed. PersonaID:", personaId, "Updates:", updates);
 
         const existingSession = getSessionById(currentSessionData.id);
         if (!existingSession) {
-          // console.error("PersonaManager: handlePersonaFormSubmit - Session not found in storage for update.");
           throw new Error("Session not found in storage for update.");
         }
         
         const personaIndex = existingSession.personas.findIndex(p => p.id === personaId);
         if (personaIndex === -1) {
-          // console.error("PersonaManager: handlePersonaFormSubmit - Persona not found in session for update.");
           throw new Error("Persona not found in session for update.");
         }
         
@@ -140,54 +120,56 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         const updatedSessionData = { ...existingSession, personas: updatedPersonas, lastModified: new Date().toISOString() };
 
         if (!saveSession(updatedSessionData)) {
-          // console.error("PersonaManager: handlePersonaFormSubmit - Failed to save session to localStorage after updating persona.");
           throw new Error("Failed to save session to localStorage after updating persona.");
         }
         
-        // console.log("PersonaManager: handlePersonaFormSubmit - Session updated and saved. Calling onSessionUpdate.");
         onSessionUpdate(updatedSessionData);
         toast({ title: "Persona Updated", description: `${updatedPersona.name}'s details have been saved.` });
 
       } else { 
-        // console.log("PersonaManager: handlePersonaFormSubmit - Adding new persona manually.");
         const newPersona: Persona = { ...data, id: generateId() }; 
         
         const existingSession = getSessionById(currentSessionData.id);
         if (!existingSession) {
-          // console.error("PersonaManager: handlePersonaFormSubmit - Session not found for manual add.");
           throw new Error("Session not found in storage for adding manual persona.");
         }
         const updatedSessionData = { ...existingSession, personas: [...existingSession.personas, newPersona], lastModified: new Date().toISOString() };
         if(!saveSession(updatedSessionData)) {
-          // console.error("PersonaManager: handlePersonaFormSubmit - Failed to save session for manual add.");
           throw new Error("Failed to save session to localStorage after adding manual persona.");
         }
-        // console.log("PersonaManager: handlePersonaFormSubmit - Manual persona added and saved. Calling onSessionUpdate.");
         onSessionUpdate(updatedSessionData);
         toast({ title: "Persona Added", description: `${newPersona.name} has been added manually.` });
       }
       setShowPersonaForm(false);
       setEditingPersona(null);
     } catch (error) {
-      // console.error("PersonaManager: handlePersonaFormSubmit - Error caught:", error);
       toast({ title: "Error", description: `Failed to save persona: ${error instanceof Error ? error.message : String(error)}`, variant: "destructive" });
     } finally {
       setIsLoading(false);
-      // console.log("PersonaManager: handlePersonaFormSubmit finished.");
     }
   };
 
   const handleAddonPersonaSubmit = async (data: AddonPromptFormData) => {
-    // console.log("PersonaManager: handleAddonPersonaSubmit started. Prompt:", data.prompt);
     setIsLoading(true);
     try {
       const generatedPersonaData = await addPersonaToSessionServerAction(data.prompt);
-      // console.log("PersonaManager: handleAddonPersonaSubmit - AI persona data generated:", generatedPersonaData);
-      const newPersona: Persona = { ...generatedPersonaData, id: generateId() };
+      
+      let newPersonaName = generatedPersonaData.name;
+      const existingNames = new Set(currentSessionData.personas.map(p => p.name.toLowerCase()));
+      let counter = 2;
+      while (existingNames.has(newPersonaName.toLowerCase())) {
+        newPersonaName = `${generatedPersonaData.name} (${counter})`;
+        counter++;
+      }
+      
+      const newPersona: Persona = { 
+        ...generatedPersonaData, 
+        name: newPersonaName,
+        id: generateId() 
+      };
 
       const existingSession = getSessionById(currentSessionData.id);
       if (!existingSession) {
-         // console.error("PersonaManager: handleAddonPersonaSubmit - Session not found for AI add.");
         throw new Error("Session not found in storage for adding AI persona.");
       }
       
@@ -195,25 +177,19 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
       const updatedSession = { ...existingSession, personas: updatedPersonas, lastModified: new Date().toISOString() };
       
       if (!saveSession(updatedSession)) {
-        // console.error("PersonaManager: handleAddonPersonaSubmit - Failed to save session for AI add.");
         throw new Error("Failed to save session to localStorage after adding AI persona.");
       }
 
-      // console.log("PersonaManager: handleAddonPersonaSubmit - AI persona added and saved. Calling onSessionUpdate.");
       onSessionUpdate(updatedSession);
       toast({ title: "AI Persona Added", description: `${newPersona.name} has been generated and added.` });
       addonForm.reset();
     } catch (error) {
-      // console.error("PersonaManager: handleAddonPersonaSubmit - Error caught:", error);
       toast({ title: "Error", description: `Failed to add AI persona: ${error instanceof Error ? error.message : String(error)}`, variant: "destructive" });
     } finally {
       setIsLoading(false);
-      // console.log("PersonaManager: handleAddonPersonaSubmit finished.");
     }
   };
   
-  // console.log(`PersonaManager: Rendering. Persona count: ${currentSessionData.personas.length}`);
-
   return (
     <div className="space-y-8 py-6">
       <div>

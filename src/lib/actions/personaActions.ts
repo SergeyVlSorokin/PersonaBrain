@@ -6,6 +6,22 @@ import { generatePersonas as genAIPersonas, type GeneratePersonasInput } from '@
 import { generateAddOnPersona as genAIAddonPersona, type GenerateAddOnPersonaInput } from '@/ai/flows/add-on-persona';
 import { generateSessionName } from '@/ai/flows/generate-session-name';
 
+// Helper to ensure an array of personas has unique names, appending (2), (3), etc. as needed.
+function uniquifyPersonaNames(personas: Omit<Persona, 'id'>[]): Omit<Persona, 'id'>[] {
+  const names = new Set<string>();
+  return personas.map(persona => {
+    let newName = persona.name;
+    let counter = 2;
+    // Find a unique name by appending a number if it already exists (case-insensitive)
+    while (names.has(newName.toLowerCase())) {
+        newName = `${persona.name} (${counter})`;
+        counter++;
+    }
+    names.add(newName.toLowerCase());
+    return { ...persona, name: newName };
+  });
+}
+
 export async function createNewSessionWithPersonas(topic: string, numPersonas: number): Promise<BrainstormingSession> {
   if (!topic.trim()) {
     throw new Error('Topic description cannot be empty.');
@@ -35,13 +51,15 @@ export async function createNewSessionWithPersonas(topic: string, numPersonas: n
      }));
   }
 
+  const uniqueNamePersonas = uniquifyPersonaNames(generatedPersonasOutput);
+
   const newSession: BrainstormingSession = {
     id: generateId(),
     name: sessionName,
     topic,
     createdAt: new Date().toISOString(),
     lastModified: new Date().toISOString(),
-    personas: generatedPersonasOutput.map(p => ({ ...p, id: generateId() })),
+    personas: uniqueNamePersonas.map(p => ({ ...p, id: generateId() })),
     chatHistory: [],
   };
   
