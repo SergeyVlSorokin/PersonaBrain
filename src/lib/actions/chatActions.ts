@@ -1,4 +1,3 @@
-
 'use server';
 import { generateId } from '@/lib/storage';
 import type { ChatMessage, Persona } from '@/lib/types';
@@ -55,18 +54,15 @@ export async function processUserMessage({
 
   if (mentions && mentions.length > 0) {
     // If @-mentions are present, only those mentioned will reply.
-    const mentionedNames = mentions.map(mention => mention.substring(1).toLowerCase());
-    const personasToReplySet = new Set<Persona>();
-
-    personas.forEach(persona => {
+    // De-duplicate the mentioned names first to avoid multiple replies from the same person.
+    const mentionedNames = [...new Set(mentions.map(mention => mention.substring(1).toLowerCase()))];
+    
+    personasToReply = personas.filter(persona => {
       const personaNameLower = persona.name.toLowerCase();
       // Match if the persona's name starts with a mentioned name.
       // This allows `@Sarah` to match a persona named "Sarah Miller".
-      if (mentionedNames.some(mentionedName => personaNameLower.startsWith(mentionedName))) {
-        personasToReplySet.add(persona);
-      }
+      return mentionedNames.some(mentionedName => personaNameLower.startsWith(mentionedName));
     });
-    personasToReply = Array.from(personasToReplySet);
 
   } else {
     // If there are no @-mentions, all personas will reply.
