@@ -49,26 +49,34 @@ export async function processUserMessage({
   const newMessagesThisTurn: ChatMessage[] = [userMessage];
   
   // Determine which personas should reply
-  const mentionedPersonas: Persona[] = [];
-  const unmentionedPersonas: Persona[] = [];
-  const mentionRegex = /@([\w-]+)/gi; // Allow hyphens in names, case-insensitive
-  let match;
-  const mentionedNames: string[] = [];
-  while ((match = mentionRegex.exec(messageText)) !== null) {
-    mentionedNames.push(match[1].toLowerCase());
+  // Regex now allows hyphens and is case-insensitive.
+  const mentionRegex = /@([\w-]+)/gi;
+  const mentions = messageText.match(mentionRegex);
+  let personasToReply: Persona[] = [];
+
+  if (mentions && mentions.length > 0) {
+    // If @-mentions are present, only those mentioned will reply.
+    const mentionedNames = mentions.map(mention => mention.substring(1).toLowerCase());
+
+    personas.forEach(persona => {
+      const personaNameLower = persona.name.toLowerCase();
+      // Match if the persona's name starts with a mentioned name.
+      // This allows `@Sarah` to match a persona named "Sarah Miller".
+      if (mentionedNames.some(mentionedName => personaNameLower.startsWith(mentionedName))) {
+        // Avoid adding duplicates if a persona is matched by multiple mentions
+        if (!personasToReply.find(p => p.id === persona.id)) {
+            personasToReply.push(persona);
+        }
+      }
+    });
+    // If a user tries to mention someone but it doesn't match, no persona will reply. This is intended.
+
+  } else {
+    // If there are no @-mentions, all personas will reply.
+    personasToReply = [...personas];
   }
 
-  personas.forEach(p => {
-    if (mentionedNames.includes(p.name.toLowerCase())) {
-      mentionedPersonas.push(p);
-    } else {
-      unmentionedPersonas.push(p);
-    }
-  });
-
-  const personasToReply = mentionedPersonas.length > 0 ? mentionedPersonas : personas; // If specific mention, only they reply; otherwise all reply.
-
-  // Prepare a simplified version of chat history for the AI prompt (e.g., last 5-10 messages)
+  // Prepare a simplified version of chat history for the AI prompt (e.g., last 10 messages)
   const historyForAI = [...existingChatHistory, userMessage] // include current user message
     .slice(-10) // Take last 10 messages for context
     .map(msg => ({ senderName: msg.senderName, text: msg.text }));
