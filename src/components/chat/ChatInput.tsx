@@ -132,11 +132,13 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
       if (index % 2 === 1) { // It's a mention
         const isPersona = personas.some(p => p.name.toLowerCase().startsWith(part.toLowerCase()));
         if (isPersona) {
+          // This is the visible, styled mention that sits on top of the textarea text
           return <span key={index} className="bg-primary/20 text-primary font-medium rounded-sm">@{part}</span>;
         }
       }
-      // Need to return the @ for the non-matching parts
-      return <span key={index}>{index % 2 === 1 ? `@${part}` : part}</span>;
+      // For non-mention text, we render it transparently to maintain spacing for the highlights.
+      // The actual visible text comes from the underlying Textarea.
+      return <span key={index} className="text-transparent">{index % 2 === 1 ? `@${part}` : part}</span>;
     });
   }, [personas]);
 
@@ -145,10 +147,11 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
       <form onSubmit={handleSubmit} className="bg-background p-4 border-t">
         <PopoverAnchor asChild>
           <div className="relative">
+             {/* This div is now an OVERLAY for highlights, not a background */}
              <div
               ref={highlightsRef}
               className={cn(
-                "absolute top-0 left-0 -z-10 select-none overflow-hidden whitespace-pre-wrap break-words px-3 py-2 pointer-events-none w-full",
+                "absolute top-0 left-0 select-none overflow-hidden whitespace-pre-wrap break-words px-3 py-2 pointer-events-none w-full",
                 "text-base md:text-sm font-sans", // match font styles
                 "min-h-[52px] pr-20"
               )}
@@ -165,7 +168,7 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
               onKeyDown={handleKeyDown}
               onScroll={handleScroll}
               placeholder="Type your message or @mention a persona..."
-              className="flex-1 resize-none pr-20 min-h-[52px] max-h-[200px] bg-transparent caret-foreground text-transparent"
+              className="flex-1 resize-none pr-20 min-h-[52px] max-h-[200px] bg-transparent caret-foreground text-foreground"
               rows={1}
               disabled={isLoading}
               aria-label="Chat message input"
