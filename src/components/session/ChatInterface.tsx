@@ -1,7 +1,8 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import type { BrainstormingSession, ChatMessage } from '@/lib/types';
+import type { BrainstormingSession, ChatMessage, Persona } from '@/lib/types';
 import { ChatFeed } from '@/components/chat/ChatFeed';
 import { ChatInput } from '@/components/chat/ChatInput';
 import { processUserMessage } from '@/lib/actions/chatActions';
@@ -86,7 +87,11 @@ export function ChatInterface({ session: initialSession, onChatUpdate }: ChatInt
         <ChatFeed messages={messages} isLoading={isLoading} />
       </div>
       {/* The ChatInput stays at the bottom */}
-      <ChatInput onSendMessage={handleSendMessage} isLoading={isLoading} />
+      <ChatInput 
+        onSendMessage={handleSendMessage} 
+        isLoading={isLoading} 
+        personas={initialSession.personas}
+      />
     </div>
   );
 }
