@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Users, MessageCircle, BookText, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 export default function SessionPage() {
   const params = useParams();
@@ -84,8 +85,10 @@ export default function SessionPage() {
       </div>
     );
   }
-
-  const triggerStyles = "flex flex-col h-24 justify-center items-center gap-2 p-2 rounded-lg bg-muted text-muted-foreground transition-colors duration-200 data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-md";
+  
+  const triggerBaseStyles = "transition-colors duration-200 data-[state=active]:shadow-md flex items-center justify-center p-2 rounded-lg";
+  const triggerMobileStyles = "flex-row gap-2 h-auto text-sm bg-muted text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-card-foreground";
+  const triggerDesktopStyles = "md:flex-col md:h-24 md:gap-2 md:bg-muted md:text-muted-foreground md:data-[state=active]:bg-card md:data-[state=active]:text-card-foreground";
 
   return (
     <div className="space-y-6">
@@ -106,23 +109,23 @@ export default function SessionPage() {
         }} 
         className="w-full"
       >
-        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6">
-          <TabsList className="grid w-full grid-cols-2 gap-2 bg-transparent p-0 sm:grid-cols-4 md:grid-cols-1 md:w-auto">
-            <TabsTrigger value="personas" className={triggerStyles}>
-              <Users className="h-8 w-8" />
-              <span className="text-xs text-center">Personas ({session.personas.length})</span>
+        <div className="flex flex-col md:grid md:grid-cols-[auto_1fr] md:gap-6">
+          <TabsList className="grid grid-cols-2 gap-2 bg-transparent p-0 mb-4 md:mb-0 md:flex md:flex-col md:w-auto">
+            <TabsTrigger value="personas" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
+              <Users className="h-6 w-6 md:h-8 md:w-8" />
+              <span className="md:text-xs">Personas ({session.personas.length})</span>
             </TabsTrigger>
-            <TabsTrigger value="chat" className={triggerStyles}>
-               <MessageCircle className="h-8 w-8" />
-               <span className="text-xs text-center">Chat</span>
+            <TabsTrigger value="chat" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
+               <MessageCircle className="h-6 w-6 md:h-8 md:w-8" />
+               <span className="md:text-xs">Chat</span>
             </TabsTrigger>
-            <TabsTrigger value="summary" className={triggerStyles}>
-              <BookText className="h-8 w-8" />
-              <span className="text-xs text-center">Summary</span>
+            <TabsTrigger value="summary" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
+              <BookText className="h-6 w-6 md:h-8 md:w-8" />
+              <span className="md:text-xs">Summary</span>
             </TabsTrigger>
-             <TabsTrigger value="settings" className={triggerStyles}>
-              <Settings className="h-8 w-8" />
-              <span className="text-xs text-center">Settings</span>
+             <TabsTrigger value="settings" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
+              <Settings className="h-6 w-6 md:h-8 md:w-8" />
+              <span className="md:text-xs">Settings</span>
             </TabsTrigger>
           </TabsList>
 
