@@ -112,7 +112,7 @@ export default function SessionPage() {
         }} 
         className="w-full"
       >
-        <div className="flex flex-col md:grid md:grid-cols-[auto_1fr] md:gap-6">
+        <div className="flex flex-col md:grid md:grid-cols-[auto_1fr] md:gap-6 md:items-start">
           <TabsList className="grid grid-cols-2 gap-2 bg-transparent p-0 mb-4 md:mb-0 md:flex md:flex-col md:gap-2 md:w-auto">
             <TabsTrigger value="personas" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
               <Users className="h-6 w-6 md:h-8 md:w-8" />
