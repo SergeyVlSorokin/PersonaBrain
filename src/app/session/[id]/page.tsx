@@ -109,7 +109,7 @@ export default function SessionPage() {
         }} 
         className="w-full"
       >
-        <div className="flex flex-col md:grid md:grid-cols-[auto_1fr] md:gap-6">
+        <div className="md:grid md:grid-cols-[auto_1fr] md:gap-6 md:items-start">
           <TabsList className="grid grid-cols-2 gap-2 bg-transparent p-0 mb-4 md:flex md:flex-col md:w-auto md:space-y-2 md:gap-0">
             <TabsTrigger value="personas" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
               <Users className="h-6 w-6 md:h-8 md:w-8" />
@@ -128,21 +128,19 @@ export default function SessionPage() {
               <span className="md:text-xs">Settings</span>
             </TabsTrigger>
           </TabsList>
-
-          <div className="w-full">
-            <TabsContent value="personas" className="mt-0">
-              <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
-            </TabsContent>
-            <TabsContent value="chat" className="mt-0">
-              <ChatInterface session={session} onChatUpdate={handleChatUpdate} />
-            </TabsContent>
-            <TabsContent value="summary" className="mt-0">
-              <SummaryGenerator session={session} />
-            </TabsContent>
-            <TabsContent value="settings" className="mt-0">
-              <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
-            </TabsContent>
-          </div>
+          
+          <TabsContent value="personas">
+            <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
+          </TabsContent>
+          <TabsContent value="chat">
+            <ChatInterface session={session} onChatUpdate={handleChatUpdate} />
+          </TabsContent>
+          <TabsContent value="summary">
+            <SummaryGenerator session={session} />
+          </TabsContent>
+          <TabsContent value="settings">
+            <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
+          </TabsContent>
         </div>
       </Tabs>
     </div>
