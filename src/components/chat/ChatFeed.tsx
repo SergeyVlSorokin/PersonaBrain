@@ -31,8 +31,8 @@ export function ChatFeed({ messages, isLoading }: ChatFeedProps) {
 
 
   return (
-    <ScrollArea ref={scrollAreaRef} className="h-full w-full bg-background shadow-inner rounded-md border p-4">
-      <div className="space-y-2">
+    <ScrollArea ref={scrollAreaRef} className="h-full w-full bg-card">
+      <div className="space-y-2 p-4">
         {messages.length === 0 && !isLoading && (
           <div className="flex h-full flex-col items-center justify-center text-center p-8">
             <MessageSquareDashed className="w-16 h-16 text-muted-foreground mb-4" />

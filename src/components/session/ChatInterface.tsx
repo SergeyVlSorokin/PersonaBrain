@@ -81,7 +81,7 @@ export function ChatInterface({ session: initialSession, onChatUpdate }: ChatInt
   };
   
   return (
-    <div className="flex flex-col h-full bg-card rounded-lg shadow-lg overflow-hidden border">
+    <div className="flex flex-col h-full bg-card overflow-hidden">
       <div className="flex-grow overflow-hidden">
         <ChatFeed messages={messages} isLoading={isLoading} />
       </div>

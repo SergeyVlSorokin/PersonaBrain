@@ -99,16 +99,15 @@ export default function SessionPage() {
   return (
     <div className="flex flex-col h-screen bg-background">
       <Header sessionName={session.name} sessionId={session.id} />
-      <div className="flex-grow flex overflow-hidden">
-        <Tabs
+      <Tabs
           value={activeTab}
           onValueChange={(newTab) => {
             setActiveTab(newTab);
             router.push(`/session/${sessionId}?tab=${newTab}`, { scroll: false });
           }}
-          className="flex flex-col md:flex-row w-full"
+          className="flex-grow grid grid-cols-1 md:grid-cols-[auto,1fr] overflow-hidden"
         >
-          <TabsList className="flex flex-row md:flex-col p-2 md:p-4 gap-2 bg-transparent md:h-auto md:w-auto shrink-0">
+          <TabsList className="flex flex-row md:flex-col p-2 md:p-4 gap-2 bg-transparent md:h-auto md:w-auto shrink-0 border-b md:border-b-0 md:border-r">
             <TabsTrigger value="personas" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
               <Users className="h-6 w-6 md:h-8 md:w-8" />
               <span className="md:text-xs">Personas ({session.personas.length})</span>
@@ -127,22 +126,21 @@ export default function SessionPage() {
             </TabsTrigger>
           </TabsList>
 
-          <main className="flex-1 overflow-hidden p-2 md:p-4">
-            <TabsContent value="personas" className="h-full m-0">
-              <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
-            </TabsContent>
-            <TabsContent value="chat" className="h-full m-0">
-              <ChatInterface session={session} onChatUpdate={handleChatUpdate} />
-            </TabsContent>
-            <TabsContent value="summary" className="h-full m-0">
-              <SummaryGenerator session={session} />
-            </TabsContent>
-            <TabsContent value="settings" className="h-full m-0">
-              <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
-            </TabsContent>
-          </main>
+          <div className="overflow-hidden bg-card">
+              <TabsContent value="personas" className="h-full m-0">
+                  <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
+              </TabsContent>
+              <TabsContent value="chat" className="h-full m-0">
+                  <ChatInterface session={session} onChatUpdate={handleChatUpdate} />
+              </TabsContent>
+              <TabsContent value="summary" className="h-full m-0">
+                  <SummaryGenerator session={session} />
+              </TabsContent>
+              <TabsContent value="settings" className="h-full m-0">
+                  <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
+              </TabsContent>
+          </div>
         </Tabs>
-      </div>
     </div>
   );
 }

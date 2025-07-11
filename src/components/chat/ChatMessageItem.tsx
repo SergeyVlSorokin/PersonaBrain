@@ -15,8 +15,7 @@ export function ChatMessageItem({ message }: ChatMessageItemProps) {
   return (
     <div
       className={cn(
-        "flex items-start gap-3 p-4 rounded-lg w-full",
-        "bg-card text-card-foreground shadow-sm"
+        "flex items-start gap-4 p-4 border-b w-full"
       )}
     >
       <Avatar className="h-8 w-8 border">
@@ -32,14 +31,14 @@ export function ChatMessageItem({ message }: ChatMessageItemProps) {
       </Avatar>
       <div className="flex-1 space-y-1">
         <div className="flex items-baseline gap-2">
-          <p className="font-semibold text-sm">
+          <p className="font-semibold text-sm text-foreground">
             {message.senderName}
           </p>
           <p className="text-xs text-muted-foreground">
             {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </p>
         </div>
-        <p className="text-sm whitespace-pre-wrap break-words">{message.text}</p>
+        <p className="text-sm whitespace-pre-wrap break-words text-foreground">{message.text}</p>
       </div>
     </div>
   );
