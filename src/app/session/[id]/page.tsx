@@ -15,6 +15,7 @@ import { ArrowLeft, Users, MessageCircle, BookText, Settings } from 'lucide-reac
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { Header } from '@/components/layout/Header';
 
 export default function SessionPage() {
   const params = useParams();
@@ -24,7 +25,7 @@ export default function SessionPage() {
   
   const [session, setSession] = useState<BrainstormingSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || "personas");
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || "chat");
 
   const sessionId = Array.isArray(params.id) ? params.id[0] : params.id;
 
@@ -71,17 +72,22 @@ export default function SessionPage() {
   };
   
   if (isLoading) {
-    return <div className="flex justify-center items-center h-[calc(100vh-150px)]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div><p className="ml-3 text-lg">Loading session...</p></div>;
+    return <div className="flex justify-center items-center h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div><p className="ml-3 text-lg">Loading session...</p></div>;
   }
 
   if (!session) {
     return (
-      <div className="text-center py-10">
-        <h1 className="text-2xl font-bold mb-4">Session Not Found</h1>
-        <p className="mb-4">The session you are looking for (ID: {sessionId}) does not exist or could not be loaded.</p>
-        <Link href="/">
-          <Button><ArrowLeft className="mr-2 h-4 w-4" /> Go to Dashboard</Button>
-        </Link>
+      <div className="flex flex-col h-screen">
+         <Header />
+         <main className="flex-grow flex items-center justify-center text-center">
+            <div>
+              <h1 className="text-2xl font-bold mb-4">Session Not Found</h1>
+              <p className="mb-4">The session you are looking for (ID: {sessionId}) does not exist or could not be loaded.</p>
+              <Link href="/">
+                <Button><ArrowLeft className="mr-2 h-4 w-4" /> Go to Dashboard</Button>
+              </Link>
+            </div>
+         </main>
       </div>
     );
   }
@@ -91,58 +97,52 @@ export default function SessionPage() {
   const triggerDesktopStyles = "md:flex-col md:h-24 md:w-24 md:gap-2 md:bg-muted md:text-muted-foreground md:data-[state=active]:bg-card md:data-[state=active]:text-card-foreground";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <Link href="/" className="text-sm text-primary hover:underline flex items-center mb-1">
-            <ArrowLeft className="mr-1 h-4 w-4" /> Back to Dashboard
-          </Link>
-          <h1 className="text-3xl font-headline font-bold text-primary truncate" title={session.topic}>{session.name}</h1>
-        </div>
-      </div>
-
-      <Tabs 
-        value={activeTab} 
-        onValueChange={(newTab) => {
-          setActiveTab(newTab);
-          router.push(`/session/${sessionId}?tab=${newTab}`, { scroll: false });
-        }} 
-        className="w-full md:grid md:grid-cols-[auto_1fr] md:gap-6"
-      >
-        <TabsList className="grid grid-cols-2 gap-2 bg-transparent p-0 mb-4 md:flex md:flex-col md:w-auto md:space-y-2 md:gap-0">
-          <TabsTrigger value="personas" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
-            <Users className="h-6 w-6 md:h-8 md:w-8" />
-            <span className="md:text-xs">Personas ({session.personas.length})</span>
-          </TabsTrigger>
-          <TabsTrigger value="chat" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
-             <MessageCircle className="h-6 w-6 md:h-8 md:w-8" />
-             <span className="md:text-xs">Chat</span>
-          </TabsTrigger>
-          <TabsTrigger value="summary" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
-            <BookText className="h-6 w-6 md:h-8 md:w-8" />
-            <span className="md:text-xs">Summary</span>
-          </TabsTrigger>
-           <TabsTrigger value="settings" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
-            <Settings className="h-6 w-6 md:h-8 md:w-8" />
-            <span className="md:text-xs">Settings</span>
-          </TabsTrigger>
-        </TabsList>
-        
-        <div>
-          <TabsContent value="personas" className="mt-0">
-            <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
-          </TabsContent>
-          <TabsContent value="chat" className="mt-0">
-            <ChatInterface session={session} onChatUpdate={handleChatUpdate} />
-          </TabsContent>
-          <TabsContent value="summary" className="mt-0">
-            <SummaryGenerator session={session} />
-          </TabsContent>
-          <TabsContent value="settings" className="mt-0">
-            <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
-          </TabsContent>
-        </div>
-      </Tabs>
+    <div className="flex flex-col h-screen">
+      <Header sessionName={session.name} sessionId={session.id} />
+      <main className="flex-grow overflow-hidden">
+        <Tabs 
+          value={activeTab} 
+          onValueChange={(newTab) => {
+            setActiveTab(newTab);
+            router.push(`/session/${sessionId}?tab=${newTab}`, { scroll: false });
+          }} 
+          className="w-full h-full md:grid md:grid-cols-[auto_1fr] md:gap-6 p-4 md:p-6"
+        >
+          <TabsList className="grid grid-cols-4 gap-2 bg-transparent p-0 mb-4 md:flex md:flex-col md:w-auto md:space-y-2 md:gap-0 md:mb-0">
+            <TabsTrigger value="personas" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
+              <Users className="h-6 w-6 md:h-8 md:w-8" />
+              <span className="md:text-xs">Personas ({session.personas.length})</span>
+            </TabsTrigger>
+            <TabsTrigger value="chat" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
+               <MessageCircle className="h-6 w-6 md:h-8 md:w-8" />
+               <span className="md:text-xs">Chat</span>
+            </TabsTrigger>
+            <TabsTrigger value="summary" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
+              <BookText className="h-6 w-6 md:h-8 md:w-8" />
+              <span className="md:text-xs">Summary</span>
+            </TabsTrigger>
+             <TabsTrigger value="settings" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
+              <Settings className="h-6 w-6 md:h-8 md:w-8" />
+              <span className="md:text-xs">Settings</span>
+            </TabsTrigger>
+          </TabsList>
+          
+          <div className="h-full overflow-hidden">
+            <TabsContent value="personas" className="mt-0 h-full">
+              <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
+            </TabsContent>
+            <TabsContent value="chat" className="mt-0 h-full">
+              <ChatInterface session={session} onChatUpdate={handleChatUpdate} />
+            </TabsContent>
+            <TabsContent value="summary" className="mt-0 h-full">
+              <SummaryGenerator session={session} />
+            </TabsContent>
+            <TabsContent value="settings" className="mt-0 h-full">
+              <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
+            </TabsContent>
+          </div>
+        </Tabs>
+      </main>
     </div>
   );
 }

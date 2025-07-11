@@ -81,12 +81,10 @@ export function ChatInterface({ session: initialSession, onChatUpdate }: ChatInt
   };
   
   return (
-    <div className="flex flex-col h-[calc(100vh-270px)] bg-card rounded-lg shadow-lg overflow-hidden">
-      {/* The ChatFeed wrapper will grow to fill the available space */}
+    <div className="flex flex-col h-full bg-card rounded-lg shadow-lg overflow-hidden border">
       <div className="flex-grow overflow-hidden">
         <ChatFeed messages={messages} isLoading={isLoading} />
       </div>
-      {/* The ChatInput stays at the bottom */}
       <ChatInput 
         onSendMessage={handleSendMessage} 
         isLoading={isLoading} 
