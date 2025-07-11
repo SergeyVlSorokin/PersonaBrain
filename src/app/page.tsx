@@ -52,17 +52,10 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div className="flex items-center gap-3">
-           <Brain className="h-10 w-10 text-primary" />
-           <h1 className="text-3xl sm:text-4xl font-headline font-bold text-primary">PersonaBrain Dashboard</h1>
-        </div>
-      </div>
-
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <CardTitle className="text-2xl font-headline">Your Brainstorming Sessions</CardTitle>
+            <CardTitle className="text-2xl font-headline flex items-center gap-2"><MessageSquareText className="h-7 w-7 text-primary" />Your Brainstorming Sessions</CardTitle>
             <CardDescription>Manage your past sessions or start a new one.</CardDescription>
           </div>
            <Link href="/session/new">
