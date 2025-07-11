@@ -97,52 +97,52 @@ export default function SessionPage() {
   const triggerDesktopStyles = "md:flex-col md:h-24 md:w-24 md:gap-2 md:bg-muted md:text-muted-foreground md:data-[state=active]:bg-card md:data-[state=active]:text-card-foreground";
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-screen bg-background">
       <Header sessionName={session.name} sessionId={session.id} />
-      <main className="flex-grow overflow-hidden">
-        <Tabs 
-          value={activeTab} 
+      <div className="flex-grow flex overflow-hidden">
+        <Tabs
+          value={activeTab}
           onValueChange={(newTab) => {
             setActiveTab(newTab);
             router.push(`/session/${sessionId}?tab=${newTab}`, { scroll: false });
-          }} 
-          className="w-full h-full md:grid md:grid-cols-[auto_1fr] md:gap-6 p-4 md:p-6"
+          }}
+          className="flex flex-col md:flex-row w-full"
         >
-          <TabsList className="grid grid-cols-4 gap-2 bg-transparent p-0 mb-4 md:flex md:flex-col md:w-auto md:space-y-2 md:gap-0 md:mb-0">
+          <TabsList className="flex flex-row md:flex-col p-2 md:p-4 gap-2 bg-transparent md:h-auto md:w-auto shrink-0">
             <TabsTrigger value="personas" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
               <Users className="h-6 w-6 md:h-8 md:w-8" />
               <span className="md:text-xs">Personas ({session.personas.length})</span>
             </TabsTrigger>
             <TabsTrigger value="chat" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
-               <MessageCircle className="h-6 w-6 md:h-8 md:w-8" />
-               <span className="md:text-xs">Chat</span>
+              <MessageCircle className="h-6 w-6 md:h-8 md:w-8" />
+              <span className="md:text-xs">Chat</span>
             </TabsTrigger>
             <TabsTrigger value="summary" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
               <BookText className="h-6 w-6 md:h-8 md:w-8" />
               <span className="md:text-xs">Summary</span>
             </TabsTrigger>
-             <TabsTrigger value="settings" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
+            <TabsTrigger value="settings" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
               <Settings className="h-6 w-6 md:h-8 md:w-8" />
               <span className="md:text-xs">Settings</span>
             </TabsTrigger>
           </TabsList>
-          
-          <div className="h-full overflow-hidden">
-            <TabsContent value="personas" className="mt-0 h-full">
+
+          <main className="flex-1 overflow-hidden p-2 md:p-4">
+            <TabsContent value="personas" className="h-full m-0">
               <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
             </TabsContent>
-            <TabsContent value="chat" className="mt-0 h-full">
+            <TabsContent value="chat" className="h-full m-0">
               <ChatInterface session={session} onChatUpdate={handleChatUpdate} />
             </TabsContent>
-            <TabsContent value="summary" className="mt-0 h-full">
+            <TabsContent value="summary" className="h-full m-0">
               <SummaryGenerator session={session} />
             </TabsContent>
-            <TabsContent value="settings" className="mt-0 h-full">
+            <TabsContent value="settings" className="h-full m-0">
               <SessionSettings session={session} onSessionUpdate={handleSessionUpdate} />
             </TabsContent>
-          </div>
+          </main>
         </Tabs>
-      </main>
+      </div>
     </div>
   );
 }
