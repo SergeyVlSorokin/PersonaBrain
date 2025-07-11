@@ -86,11 +86,8 @@ export default function SessionPage() {
     );
   }
   
-  // Base styles for all tabs, mobile and desktop
   const triggerBaseStyles = "transition-colors duration-200 data-[state=active]:shadow-md flex items-center justify-center p-2 rounded-lg";
-  // Specific styles for mobile (default)
   const triggerMobileStyles = "flex-row gap-2 h-auto text-sm bg-muted text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-card-foreground";
-  // Specific styles for desktop (md breakpoint and up)
   const triggerDesktopStyles = "md:flex-col md:h-24 md:w-24 md:gap-2 md:bg-muted md:text-muted-foreground md:data-[state=active]:bg-card md:data-[state=active]:text-card-foreground";
 
   return (
@@ -112,8 +109,8 @@ export default function SessionPage() {
         }} 
         className="w-full"
       >
-        <div className="flex flex-col md:grid md:grid-cols-[auto_1fr] md:gap-6 md:items-start">
-          <TabsList className="grid grid-cols-2 gap-2 bg-transparent p-0 mb-4 md:mb-0 md:flex md:flex-col md:gap-2 md:w-auto">
+        <div className="flex flex-col md:grid md:grid-cols-[auto_1fr] md:gap-6">
+          <TabsList className="grid grid-cols-2 gap-2 bg-transparent p-0 mb-4 md:flex md:flex-col md:w-auto md:space-y-2 md:gap-0">
             <TabsTrigger value="personas" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
               <Users className="h-6 w-6 md:h-8 md:w-8" />
               <span className="md:text-xs">Personas ({session.personas.length})</span>
