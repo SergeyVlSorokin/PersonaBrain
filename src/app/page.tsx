@@ -57,17 +57,19 @@ export default function DashboardPage() {
            <Brain className="h-10 w-10 text-primary" />
            <h1 className="text-3xl sm:text-4xl font-headline font-bold text-primary">PersonaBrain Dashboard</h1>
         </div>
-        <Link href="/session/new">
-          <Button size="lg" variant="outline">
-            <PlusCircle className="mr-2 h-5 w-5" /> Create New Session
-          </Button>
-        </Link>
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-headline">Your Brainstorming Sessions</CardTitle>
-          <CardDescription>Manage your past sessions or start a new one.</CardDescription>
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <CardTitle className="text-2xl font-headline">Your Brainstorming Sessions</CardTitle>
+            <CardDescription>Manage your past sessions or start a new one.</CardDescription>
+          </div>
+           <Link href="/session/new">
+            <Button variant="outline" className="w-full sm:w-auto">
+              <PlusCircle className="mr-2 h-5 w-5" /> Create New Session
+            </Button>
+          </Link>
         </CardHeader>
         <CardContent>
           <div className="mb-4">
