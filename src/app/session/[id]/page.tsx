@@ -107,7 +107,7 @@ export default function SessionPage() {
         }}
         className="flex-grow grid grid-cols-1 md:grid-cols-[auto,1fr] overflow-hidden"
       >
-        <TabsList className="flex flex-row md:flex-col p-2 md:p-4 gap-2 bg-transparent md:h-auto md:w-auto shrink-0 border-b md:border-b-0 md:border-r">
+        <TabsList className="flex flex-row md:flex-col md:self-start p-2 md:p-4 gap-2 bg-transparent md:h-auto md:w-auto shrink-0 border-b md:border-b-0 md:border-r">
           <TabsTrigger value="personas" className={cn(triggerBaseStyles, triggerMobileStyles, triggerDesktopStyles)}>
             <Users className="h-6 w-6 md:h-8 md:w-8" />
             <span className="md:text-xs">Personas ({session.personas.length})</span>
