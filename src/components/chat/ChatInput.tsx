@@ -27,9 +27,14 @@ const getTextFromNode = (node: Node): string => {
     for (const child of Array.from(node.childNodes)) {
       text += getTextFromNode(child);
     }
+    // Add a space for block elements like divs to roughly simulate textareas, could be improved
+    if ((node as HTMLElement).nodeName === 'DIV' && node.childNodes.length > 0) {
+        text += '\n';
+    }
   }
   return text;
 };
+
 
 // Helper function to set the caret position in a contentEditable element
 function setCaretPosition(element: HTMLElement, offset: number) {
@@ -38,10 +43,10 @@ function setCaretPosition(element: HTMLElement, offset: number) {
     let charCount = 0;
     let found = false;
 
-    function findTextNode(node: Node) {
+    function findTextNodeAndSet(node: Node) {
         if (found) return;
         if (node.nodeType === Node.TEXT_NODE) {
-            const textLength = node.textContent?.length || 0;
+            const textLength = node.textContent?.length ?? 0;
             if (charCount + textLength >= offset) {
                 range.setStart(node, offset - charCount);
                 range.collapse(true);
@@ -49,28 +54,44 @@ function setCaretPosition(element: HTMLElement, offset: number) {
             } else {
                 charCount += textLength;
             }
-        } else {
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
             for (const child of Array.from(node.childNodes)) {
-                findTextNode(child);
-                if (found) break;
+                findTextNodeAndSet(child);
+                if (found) return;
             }
         }
     }
-    findTextNode(element);
+
+    findTextNodeAndSet(element);
+
     if (sel && found) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+    } else if (sel) { // Fallback: place caret at the end
+        range.selectNodeContents(element);
+        range.collapse(false);
         sel.removeAllRanges();
         sel.addRange(range);
     }
 }
 
+
 // Helper to get caret position
 function getCaretPosition(element: HTMLElement): number {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0) return 0;
+
   const range = selection.getRangeAt(0);
   const preCaretRange = range.cloneRange();
   preCaretRange.selectNodeContents(element);
-  preCaretRange.setEnd(range.endContainer, range.endOffset);
+  
+  // Handle cases where the range is inside a child node
+  if (range.startContainer.parentElement !== element) {
+     preCaretRange.setEnd(range.startContainer, range.startOffset);
+  } else {
+     preCaretRange.setEnd(range.endContainer, range.endOffset);
+  }
+
   return preCaretRange.toString().length;
 }
 
@@ -79,69 +100,42 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
   const [messageText, setMessageText] = useState("");
   const inputRef = useRef<HTMLDivElement>(null);
   const isComposing = useRef(false); // For handling IME composition events
-  const lastCursorPos = useRef<number | null>(null);
-
+  
   // For mention suggestions
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestions, setSuggestions] = useState<Persona[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const renderContentWithMentions = useCallback((text: string) => {
+  const updateContentAndCursor = useCallback((text: string, cursorPos: number | null) => {
+    if (!inputRef.current) return;
+    
     const mentionRegex = /@([\w-]+)/g;
     const parts = text.split(mentionRegex);
-    
     const fragment = document.createDocumentFragment();
 
     parts.forEach((part, index) => {
-        if (index % 2 === 1) { // It's a potential mention
-            const isPersona = personas.some(p => p.name.toLowerCase().startsWith(part.toLowerCase()));
-            if (isPersona) {
-                const span = document.createElement('span');
-                span.className = "bg-primary/20 text-primary rounded-sm p-0.5";
-                span.textContent = `@${part}`;
-                fragment.appendChild(span);
-            } else {
-                 fragment.appendChild(document.createTextNode(`@${part}`));
-            }
+      if (index % 2 === 1) { // It's a potential mention (the captured group)
+        const personaExists = personas.some(p => p.name.toLowerCase().startsWith(part.toLowerCase()));
+        if (personaExists) {
+          const span = document.createElement('span');
+          span.className = "bg-primary/20 text-primary rounded-sm p-0.5";
+          span.textContent = `@${part}`;
+          fragment.appendChild(span);
         } else {
-            fragment.appendChild(document.createTextNode(part));
+          fragment.appendChild(document.createTextNode(`@${part}`));
         }
+      } else {
+        fragment.appendChild(document.createTextNode(part));
+      }
     });
 
-    return fragment;
-  }, [personas]);
-  
-  // Effect to update the contentEditable div's HTML when state changes
-  useEffect(() => {
-    if (!inputRef.current || isComposing.current) return;
-    
-    // Do not update if the visual content matches the state to avoid cycles
-    const currentTextInDOM = getTextFromNode(inputRef.current);
-    if (currentTextInDOM === messageText) {
-      if (lastCursorPos.current !== null) {
-        setCaretPosition(inputRef.current, lastCursorPos.current);
-        lastCursorPos.current = null; // Consume the stored position
-      }
-      return;
-    }
-    
-    const newContent = renderContentWithMentions(messageText);
-    
-    // Save cursor position
-    const selection = window.getSelection();
-    let cursorPosition = 0;
-    if (selection && selection.rangeCount > 0) {
-        cursorPosition = getCaretPosition(inputRef.current);
-    }
-    
     inputRef.current.innerHTML = '';
-    inputRef.current.appendChild(newContent);
-    
-    // Restore cursor position
-    setCaretPosition(inputRef.current, cursorPosition);
+    inputRef.current.appendChild(fragment);
 
-  }, [messageText, renderContentWithMentions]);
-
+    if (cursorPos !== null) {
+        setCaretPosition(inputRef.current, cursorPos);
+    }
+  }, [personas]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -157,25 +151,27 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
   const handleSuggestionClick = (persona: Persona) => {
     if (!inputRef.current) return;
     
-    const currentText = getTextFromNode(inputRef.current);
+    // Use the raw text state for manipulation
+    const currentText = messageText;
     const cursorPos = getCaretPosition(inputRef.current);
     const textBeforeCursor = currentText.substring(0, cursorPos);
     const mentionMatch = textBeforeCursor.match(/@(\w*)$/);
+
+    if (!mentionMatch || typeof mentionMatch.index === 'undefined') return;
     
-    if (!mentionMatch) return;
+    const startIndex = mentionMatch.index;
+    const nameToInsert = persona.name.split(' ')[0]; // Use first name for simplicity
     
-    const startIndex = mentionMatch.index as number;
-    const nameToInsert = persona.name.split(' ')[0];
     const newText = 
       currentText.substring(0, startIndex) +
       `@${nameToInsert} ` +
       currentText.substring(cursorPos);
       
+    const newCursorPos = startIndex + nameToInsert.length + 2; // +1 for @, +1 for space
+
+    // Update state and DOM in one go
     setMessageText(newText);
-    
-    // We need to move the cursor after the inserted mention
-    const newCursorPos = startIndex + nameToInsert.length + 2;
-    lastCursorPos.current = newCursorPos; // Store position for the effect to use
+    updateContentAndCursor(newText, newCursorPos);
 
     setShowSuggestions(false);
     inputRef.current.focus();
@@ -291,5 +287,3 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
     </Popover>
   );
 }
-
-    
