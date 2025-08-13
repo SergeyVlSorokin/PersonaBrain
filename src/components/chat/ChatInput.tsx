@@ -128,26 +128,29 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
 
   const renderHighlights = useCallback((text: string) => {
     const mentionRegex = /@([\w-]+)/g;
+    // This function now correctly renders non-mention text transparently to reserve space,
+    // while rendering valid mentions with a visible style.
     return text.split(mentionRegex).map((part, index) => {
-      if (index % 2 === 1) { // It's a mention
-        const isPersona = personas.some(p => p.name.toLowerCase().startsWith(part.toLowerCase()));
-        if (isPersona) {
-          // This is the visible, styled mention that sits on top of the textarea text
-          return <span key={index} className="bg-primary/20 text-primary font-medium rounded-sm">@{part}</span>;
+        if (index % 2 === 1) { // It's a potential mention
+            const isPersona = personas.some(p => p.name.toLowerCase().startsWith(part.toLowerCase()));
+            if (isPersona) {
+                // This is the visible, styled mention.
+                return <span key={index} className="bg-primary/20 text-primary font-medium rounded-sm">@{part}</span>;
+            }
         }
-      }
-      // For non-mention text, we render it transparently to maintain spacing for the highlights.
-      // The actual visible text comes from the underlying Textarea.
-      return <span key={index} className="text-transparent">{index % 2 === 1 ? `@${part}` : part}</span>;
+        // For non-mention text or invalid mentions, render it transparently to maintain spacing.
+        // The actual visible text comes from the underlying Textarea.
+        return <span key={index} className="text-transparent">{index % 2 === 1 ? `@${part}` : part}</span>;
     });
-  }, [personas]);
+}, [personas]);
+
 
   return (
     <Popover open={showSuggestions} onOpenChange={setShowSuggestions}>
       <form onSubmit={handleSubmit} className="bg-background p-4 border-t">
         <PopoverAnchor asChild>
           <div className="relative">
-             {/* This div is now an OVERLAY for highlights, not a background */}
+             {/* This div is the OVERLAY for highlights. It sits ON TOP of the textarea. */}
              <div
               ref={highlightsRef}
               className={cn(
@@ -168,7 +171,7 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
               onKeyDown={handleKeyDown}
               onScroll={handleScroll}
               placeholder="Type your message or @mention a persona..."
-              className="flex-1 resize-none pr-20 min-h-[52px] max-h-[200px] bg-transparent caret-foreground text-transparent"
+              className="flex-1 resize-none pr-20 min-h-[52px] max-h-[200px] bg-transparent caret-foreground"
               rows={1}
               disabled={isLoading}
               aria-label="Chat message input"
@@ -218,3 +221,5 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
     </Popover>
   );
 }
+
+    
