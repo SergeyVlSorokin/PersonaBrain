@@ -22,14 +22,24 @@ const inputStyles = "w-full resize-none bg-background caret-foreground whitespac
 const getTextFromNode = (node: Node): string => {
   let text = '';
   if (node.nodeType === Node.TEXT_NODE) {
-    text += node.nodeValue;
+    text += node.nodeValue || '';
   } else if (node.nodeType === Node.ELEMENT_NODE) {
-    for (const child of Array.from(node.childNodes)) {
-      text += getTextFromNode(child);
-    }
-    // Add a space for block elements like divs to roughly simulate textareas, could be improved
-    if ((node as HTMLElement).nodeName === 'DIV' && node.childNodes.length > 0) {
+    // For DIV elements created by line breaks, we should add a newline.
+    if ((node as HTMLElement).nodeName === 'DIV' && node.hasChildNodes()) {
+         if (node.childNodes.length === 1 && (node.childNodes[0] as HTMLElement).nodeName === 'BR') {
+              text += '\n';
+         } else {
+            for (const child of Array.from(node.childNodes)) {
+              text += getTextFromNode(child);
+            }
+         }
+    } else if ((node as HTMLElement).nodeName === 'BR') {
         text += '\n';
+    }
+    else {
+        for (const child of Array.from(node.childNodes)) {
+          text += getTextFromNode(child);
+        }
     }
   }
   return text;
@@ -55,9 +65,20 @@ function setCaretPosition(element: HTMLElement, offset: number) {
                 charCount += textLength;
             }
         } else if (node.nodeType === Node.ELEMENT_NODE) {
-            for (const child of Array.from(node.childNodes)) {
-                findTextNodeAndSet(child);
-                if (found) return;
+            // Treat divs as newlines for counting, but don't traverse their BRs
+            if ((node as HTMLElement).nodeName === 'DIV' && node.childNodes.length > 0 && (node.childNodes[0] as HTMLElement).nodeName !== 'BR') {
+                 for (const child of Array.from(node.childNodes)) {
+                    findTextNodeAndSet(child);
+                    if (found) return;
+                 }
+            } else if ((node as HTMLElement).nodeName === 'BR' || ((node as HTMLElement).nodeName === 'DIV' && (node.childNodes[0] as HTMLElement).nodeName === 'BR')) {
+                charCount++;
+            }
+             else {
+                 for (const child of Array.from(node.childNodes)) {
+                    findTextNodeAndSet(child);
+                    if (found) return;
+                 }
             }
         }
     }
@@ -86,13 +107,19 @@ function getCaretPosition(element: HTMLElement): number {
   preCaretRange.selectNodeContents(element);
   
   // Handle cases where the range is inside a child node
-  if (range.startContainer.parentElement !== element) {
-     preCaretRange.setEnd(range.startContainer, range.startOffset);
-  } else {
-     preCaretRange.setEnd(range.endContainer, range.endOffset);
+  preCaretRange.setEnd(range.startContainer, range.startOffset);
+  
+  // The preCaretRange.toString() will count characters, but we need to account for newlines from divs
+  let newlineCount = 0;
+  const walker = document.createTreeWalker(preCaretRange.commonAncestorContainer, NodeFilter.SHOW_ELEMENT);
+  while(walker.nextNode()) {
+      const node = walker.currentNode as HTMLElement;
+      if (node.nodeName === 'DIV' && preCaretRange.intersectsNode(node)) {
+          newlineCount++;
+      }
   }
 
-  return preCaretRange.toString().length;
+  return preCaretRange.toString().length + newlineCount;
 }
 
 
@@ -109,29 +136,31 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
   const updateContentAndCursor = useCallback((text: string, cursorPos: number | null) => {
     if (!inputRef.current) return;
     
+    // Replace newlines with div elements for contentEditable compatibility
+    const sanitizedText = text.replace(/\n/g, '<br>');
     const mentionRegex = /@([\w-]+)/g;
-    const parts = text.split(mentionRegex);
-    const fragment = document.createDocumentFragment();
+    let finalHtml = '';
+    let lastIndex = 0;
 
-    parts.forEach((part, index) => {
-      if (index % 2 === 1) { // It's a potential mention (the captured group)
-        const personaExists = personas.some(p => p.name.toLowerCase().startsWith(part.toLowerCase()));
-        if (personaExists) {
-          const span = document.createElement('span');
-          span.className = "bg-primary/20 text-primary rounded-sm p-0.5";
-          span.textContent = `@${part}`;
-          fragment.appendChild(span);
+    // Use replace with a function to build the HTML string
+    sanitizedText.replace(mentionRegex, (match, mention, offset) => {
+        finalHtml += sanitizedText.substring(lastIndex, offset);
+        const personaExists = personas.some(p => p.name.toLowerCase().startsWith(mention.toLowerCase()));
+        if(personaExists) {
+            finalHtml += `<span class="bg-accent text-accent-foreground rounded-sm p-0.5">${match}</span>`;
         } else {
-          fragment.appendChild(document.createTextNode(`@${part}`));
+            finalHtml += match;
         }
-      } else {
-        fragment.appendChild(document.createTextNode(part));
-      }
+        lastIndex = offset + match.length;
+        return match; // required by replace function, but not used in logic
     });
+    finalHtml += sanitizedText.substring(lastIndex);
 
-    inputRef.current.innerHTML = '';
-    inputRef.current.appendChild(fragment);
-
+    // To handle line breaks correctly, wrap lines in divs. But innerHTML does this weirdly.
+    // A simpler approach for now is to just set innerHTML and let browser handle it.
+    // This might not be perfect for all edge cases but is more robust than previous attempts.
+    inputRef.current.innerHTML = finalHtml.replace(/<br>/g, '<div><br></div>');
+    
     if (cursorPos !== null) {
         setCaretPosition(inputRef.current, cursorPos);
     }
@@ -151,25 +180,24 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
   const handleSuggestionClick = (persona: Persona) => {
     if (!inputRef.current) return;
     
-    // Use the raw text state for manipulation
-    const currentText = messageText;
+    const currentText = getTextFromNode(inputRef.current);
     const cursorPos = getCaretPosition(inputRef.current);
+
     const textBeforeCursor = currentText.substring(0, cursorPos);
     const mentionMatch = textBeforeCursor.match(/@(\w*)$/);
-
+    
     if (!mentionMatch || typeof mentionMatch.index === 'undefined') return;
     
     const startIndex = mentionMatch.index;
-    const nameToInsert = persona.name.split(' ')[0]; // Use first name for simplicity
+    const nameToInsert = persona.name.split(' ')[0]; 
     
     const newText = 
       currentText.substring(0, startIndex) +
       `@${nameToInsert} ` +
       currentText.substring(cursorPos);
       
-    const newCursorPos = startIndex + nameToInsert.length + 2; // +1 for @, +1 for space
+    const newCursorPos = startIndex + nameToInsert.length + 2; 
 
-    // Update state and DOM in one go
     setMessageText(newText);
     updateContentAndCursor(newText, newCursorPos);
 
