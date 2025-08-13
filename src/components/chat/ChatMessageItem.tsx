@@ -1,5 +1,7 @@
+
 "use client";
 
+import React from "react";
 import type { ChatMessage } from "@/lib/types";
 import { cn, getPersonaColorClass } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -8,6 +10,40 @@ import { User } from "lucide-react";
 interface ChatMessageItemProps {
   message: ChatMessage;
 }
+
+const renderMessageWithMentions = (text: string) => {
+  const mentionRegex = /@([\w-]+)/g;
+  const parts = text.split(mentionRegex);
+  const content = [];
+
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 0) {
+      // It's a plain text part
+      content.push(<React.Fragment key={`text-${i}`}>{parts[i]}</React.Fragment>);
+    } else {
+      // It's a mention. The part is just the name (e.g., "Sarah")
+      const mention = parts[i];
+      content.push(
+        <span
+          key={`mention-${i}`}
+          className="bg-accent text-accent-foreground rounded-sm p-0.5"
+        >
+          @{mention}
+        </span>
+      );
+    }
+  }
+
+  // Handle case where text starts or ends with a mention
+  if (text.startsWith("@")) {
+     const match = text.match(mentionRegex);
+     if(match && match[0] === parts[0]) {
+         content.shift(); // remove empty string at beginning
+     }
+  }
+
+  return content;
+};
 
 export function ChatMessageItem({ message }: ChatMessageItemProps) {
   const isUserMessage = message.senderType === 'user';
@@ -38,7 +74,9 @@ export function ChatMessageItem({ message }: ChatMessageItemProps) {
             {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </p>
         </div>
-        <p className="text-sm whitespace-pre-wrap break-words text-foreground">{message.text}</p>
+        <p className="text-sm whitespace-pre-wrap break-words text-foreground">
+            {renderMessageWithMentions(message.text)}
+        </p>
       </div>
     </div>
   );
