@@ -35,12 +35,12 @@ const prompt = ai.definePrompt({
   name: 'generatePersonasPrompt',
   input: {schema: GeneratePersonasInputSchema},
   output: {schema: GeneratePersonasOutputSchema},
-  prompt: `You are an expert in brainstorming and persona creation. Generate a set of distinct personas relevant to the following topic description. The number of personas generated should match the input parameter. Each persona should have a name, role, and a concise description.
+  prompt: `You are an expert in brainstorming and persona creation. Generate a set of distinct personas relevant to the following topic description. Personas should have an experience which will enable them to make informed contribution to the discussion. The number of personas generated should match the input parameter. Each persona should have a name, role, and a concise description.
 
 Topic Description: {{{topicDescription}}}
 Number of Personas: {{{numberOfPersonas}}}
 
-Output the personas as a JSON array of objects, each with "name", "role", and "description" fields. The description field is very important -- it should be a concise (around 2-4 sentences), single-paragraph summary of the persona's background, motivations, communication style, and beliefs. Ensure the description is brief and to the point. Make sure that the persona is uniquely different from each other and that the personas are relevant to the given topic.
+Output the personas as a JSON array of objects, each with "name", "role", and "description" fields. The description field is very important -- it should be a summary of the persona's background, motivations, communication style, and beliefs. Ensure the description is brief and to the point. Make sure that the persona is uniquely different from each other and that the personas are relevant to the given topic and contribute to discussion.
 
 For example, if the topic is "new user onboarding", you might generate personas like:
 
