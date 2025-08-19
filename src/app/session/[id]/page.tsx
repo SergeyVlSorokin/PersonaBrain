@@ -127,7 +127,7 @@ export default function SessionPage() {
         </TabsList>
 
         <div className="overflow-y-auto bg-card">
-          <TabsContent value="personas" className="h-full m-0 p-4 md:p-6">
+          <TabsContent value="personas" className="h-full m-0">
             <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
           </TabsContent>
           <TabsContent value="chat" className="h-full m-0">

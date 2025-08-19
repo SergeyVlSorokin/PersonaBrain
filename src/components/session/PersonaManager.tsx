@@ -185,7 +185,7 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
   return (
     <div className="flex flex-col h-full">
       <ScrollArea className="flex-grow">
-        <div className="space-y-8">
+        <div className="space-y-8 p-4 md:p-6">
             <div>
               <h2 className="text-2xl font-headline font-semibold mb-2 flex items-center"><Users className="mr-3 h-7 w-7 text-primary" /> Current Personas ({currentSessionData.personas.length})</h2>
               <p className="text-muted-foreground">Review, edit, or delete the personas participating in this brainstorming session.</p>
