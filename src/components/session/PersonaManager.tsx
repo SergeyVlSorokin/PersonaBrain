@@ -27,6 +27,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const addonPromptSchema = z.object({
   prompt: z.string().min(5, { message: "Prompt must be at least 5 characters." }).max(150),
@@ -183,25 +184,59 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
   
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-shrink-0">
-        <h2 className="text-2xl font-headline font-semibold mb-2 flex items-center"><Users className="mr-3 h-7 w-7 text-primary" /> Current Personas ({currentSessionData.personas.length})</h2>
-        <p className="text-muted-foreground mb-6">Review, edit, or delete the personas participating in this brainstorming session.</p>
-      </div>
+      <ScrollArea className="flex-grow pr-6">
+        <div className="space-y-8">
+            <div>
+              <h2 className="text-2xl font-headline font-semibold mb-2 flex items-center"><Users className="mr-3 h-7 w-7 text-primary" /> Current Personas ({currentSessionData.personas.length})</h2>
+              <p className="text-muted-foreground">Review, edit, or delete the personas participating in this brainstorming session.</p>
+            </div>
 
-      <div className="flex-grow space-y-4 overflow-y-auto pr-2">
-        {currentSessionData.personas.length === 0 ? (
-          <p className="text-center text-muted-foreground py-8">No personas in this session yet. Add some below!</p>
-        ) : (
-          currentSessionData.personas.map(persona => (
-              <PersonaCard 
-                key={persona.id}
-                persona={persona} 
-                onEdit={handleEditPersona} 
-                onDelete={handleDeletePersona}
-              />
-          ))
-        )}
-      </div>
+            <div className="space-y-4">
+              {currentSessionData.personas.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">No personas in this session yet. Add some below!</p>
+              ) : (
+                currentSessionData.personas.map(persona => (
+                    <PersonaCard 
+                      key={persona.id}
+                      persona={persona} 
+                      onEdit={handleEditPersona} 
+                      onDelete={handleDeletePersona}
+                    />
+                ))
+              )}
+            </div>
+          
+            <div className="pt-6 border-t">
+              <h3 className="text-xl font-headline font-semibold mb-2 flex items-center"><Bot className="mr-3 h-6 w-6 text-primary" /> Add New Persona with AI</h3>
+              <p className="text-muted-foreground mb-4">Provide a short prompt to generate an additional persona using AI.</p>
+              <Form {...addonForm}>
+                <form onSubmit={addonForm.handleSubmit(handleAddonPersonaSubmit)} className="space-y-4">
+                  <FormField
+                    control={addonForm.control}
+                    name="prompt"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="sr-only">Persona Prompt</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="e.g., a skeptical user experience researcher, an optimistic marketing intern, a budget-conscious CFO..."
+                            className="resize-y"
+                            {...field}
+                            disabled={isLoading}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit" variant="outline" disabled={isLoading || !addonForm.watch('prompt')?.trim()}>
+                    {isLoading ? "Generating..." : <><UserPlus className="mr-2 h-4 w-4" /> Generate & Add Persona</>}
+                  </Button>
+                </form>
+              </Form>
+            </div>
+        </div>
+      </ScrollArea>
 
       <Dialog open={showPersonaForm} onOpenChange={(isOpen) => {
         if (!isOpen) {
@@ -220,35 +255,6 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         )}
       </Dialog>
       
-      <div className="pt-6 border-t mt-4 flex-shrink-0">
-        <h3 className="text-xl font-headline font-semibold mb-2 flex items-center"><Bot className="mr-3 h-6 w-6 text-primary" /> Add New Persona with AI</h3>
-        <p className="text-muted-foreground mb-4">Provide a short prompt to generate an additional persona using AI.</p>
-        <Form {...addonForm}>
-          <form onSubmit={addonForm.handleSubmit(handleAddonPersonaSubmit)} className="space-y-4">
-             <FormField
-              control={addonForm.control}
-              name="prompt"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="sr-only">Persona Prompt</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="e.g., a skeptical user experience researcher, an optimistic marketing intern, a budget-conscious CFO..."
-                      className="resize-y"
-                      {...field}
-                      disabled={isLoading}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" variant="outline" disabled={isLoading || !addonForm.watch('prompt')?.trim()}>
-              {isLoading ? "Generating..." : <><UserPlus className="mr-2 h-4 w-4" /> Generate & Add Persona</>}
-            </Button>
-          </form>
-        </Form>
-      </div>
     </div>
   );
 }
