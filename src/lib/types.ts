@@ -3,6 +3,9 @@ export interface Persona {
   name: string;
   role: string;
   description: string;
+  knowledge_base: string[];
+  mission: string;
+  communication_style: string;
 }
 
 export interface ChatMessage {

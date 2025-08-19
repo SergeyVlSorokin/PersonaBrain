@@ -82,11 +82,10 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
     }
   };
 
-  const handlePersonaFormSubmit = async (data: { name: string, role: string, description: string }) => {
-    // Check for duplicate names before proceeding
+  const handlePersonaFormSubmit = async (data: Omit<Persona, 'id'>) => {
     const isNameTaken = currentSessionData.personas.some(p => 
-      p.name.trim().toLowerCase() === data.name.trim().toLowerCase() && // case-insensitive check
-      (!editingPersona || p.id !== editingPersona.id) // if editing, ignore the persona being edited
+      p.name.trim().toLowerCase() === data.name.trim().toLowerCase() &&
+      (!editingPersona || p.id !== editingPersona.id)
     );
 
     if (isNameTaken) {
@@ -95,7 +94,7 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         description: `A persona named "${data.name}" is already in this session. Please use a unique name.`,
         variant: "destructive",
       });
-      return; // Stop the submission
+      return; 
     }
 
     setIsLoading(true);
@@ -104,14 +103,10 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         const { personaId, updates } = await updatePersonaInSessionServerAction(editingPersona.id, data);
 
         const existingSession = getSessionById(currentSessionData.id);
-        if (!existingSession) {
-          throw new Error("Session not found in storage for update.");
-        }
+        if (!existingSession) throw new Error("Session not found for update.");
         
         const personaIndex = existingSession.personas.findIndex(p => p.id === personaId);
-        if (personaIndex === -1) {
-          throw new Error("Persona not found in session for update.");
-        }
+        if (personaIndex === -1) throw new Error("Persona not found for update.");
         
         const updatedPersona = { ...existingSession.personas[personaIndex], ...updates };
         const updatedPersonas = [...existingSession.personas];
@@ -119,9 +114,7 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         
         const updatedSessionData = { ...existingSession, personas: updatedPersonas, lastModified: new Date().toISOString() };
 
-        if (!saveSession(updatedSessionData)) {
-          throw new Error("Failed to save session to localStorage after updating persona.");
-        }
+        if (!saveSession(updatedSessionData)) throw new Error("Failed to save updated session.");
         
         onSessionUpdate(updatedSessionData);
         toast({ title: "Persona Updated", description: `${updatedPersona.name}'s details have been saved.` });
@@ -130,13 +123,11 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         const newPersona: Persona = { ...data, id: generateId() }; 
         
         const existingSession = getSessionById(currentSessionData.id);
-        if (!existingSession) {
-          throw new Error("Session not found in storage for adding manual persona.");
-        }
+        if (!existingSession) throw new Error("Session not found for adding manual persona.");
+
         const updatedSessionData = { ...existingSession, personas: [...existingSession.personas, newPersona], lastModified: new Date().toISOString() };
-        if(!saveSession(updatedSessionData)) {
-          throw new Error("Failed to save session to localStorage after adding manual persona.");
-        }
+        if(!saveSession(updatedSessionData)) throw new Error("Failed to save new persona.");
+
         onSessionUpdate(updatedSessionData);
         toast({ title: "Persona Added", description: `${newPersona.name} has been added manually.` });
       }

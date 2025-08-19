@@ -21,7 +21,6 @@ export function ChatInterface({ session: initialSession, onChatUpdate }: ChatInt
 
   useEffect(() => {
     // Sync messages if the session prop's chatHistory changes from outside
-    // (e.g., if SessionPage re-fetches and passes a new session object)
     setMessages(initialSession.chatHistory);
   }, [initialSession.chatHistory]);
 
@@ -40,15 +39,12 @@ export function ChatInterface({ session: initialSession, onChatUpdate }: ChatInt
     }
 
     try {
-      // processUserMessage now expects personas and existing chat history.
       const newMessagesThisTurn = await processUserMessage({
         sessionId: currentSession.id,
         messageText,
-        personas: currentSession.personas,
-        existingChatHistory: currentSession.chatHistory,
+        session: currentSession, // Pass the entire session object
       });
 
-      // Update the session object with the new messages
       const updatedChatHistory = [...currentSession.chatHistory, ...newMessagesThisTurn];
       const updatedSession: BrainstormingSession = {
         ...currentSession,
@@ -56,17 +52,13 @@ export function ChatInterface({ session: initialSession, onChatUpdate }: ChatInt
         lastModified: new Date().toISOString(),
       };
 
-      // Save the updated session to localStorage
       const saveSuccess = saveSession(updatedSession);
       if (!saveSuccess) {
         throw new Error("Failed to save updated session to localStorage.");
       }
 
-      // Update local component state to reflect new messages
       setMessages(updatedChatHistory);
       
-      // Notify parent component about the messages added in this turn
-      // SessionPage will typically re-fetch the session from storage.
       onChatUpdate(newMessagesThisTurn);
 
     } catch (error) {

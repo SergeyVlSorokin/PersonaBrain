@@ -20,9 +20,12 @@ const GenerateAddOnPersonaInputSchema = z.object({
 export type GenerateAddOnPersonaInput = z.infer<typeof GenerateAddOnPersonaInputSchema>;
 
 const GenerateAddOnPersonaOutputSchema = z.object({
-  name: z.string().describe('The name of the persona.'),
-  role: z.string().describe('The role of the persona.'),
-  description: z.string().describe('A concise description (around 2-4 sentences) of the persona including background, motivations, communication style, beliefs, etc. Keep the description focused and brief.'),
+  name: z.string().describe("The persona's full name."),
+  role: z.string().describe("A concise job title or role in the context of the topic."),
+  description: z.string().describe("A detailed paragraph covering the persona's background, core motivations, and general worldview."),
+  knowledge_base: z.array(z.string()).describe("A list of 3-5 specific bullet points detailing the concrete facts, data, or experiences this persona can draw upon. This is their area of expertise."),
+  mission: z.string().describe("A single sentence describing what this persona wants to achieve in this specific brainstorming session. What is their primary goal or bias?"),
+  communication_style: z.string().describe("A short description of how they talk. Are they data-driven, cynical, optimistic, questioning, anecdotal?"),
 });
 export type GenerateAddOnPersonaOutput = z.infer<typeof GenerateAddOnPersonaOutputSchema>;
 
@@ -34,11 +37,20 @@ const prompt = ai.definePrompt({
   name: 'generateAddOnPersonaPrompt',
   input: {schema: GenerateAddOnPersonaInputSchema},
   output: {schema: GenerateAddOnPersonaOutputSchema},
-  prompt: `You are an AI assistant that generates personas based on a short description.
+  prompt: `You are an expert in strategic foresight, brainstorming, and character design. Your task is to generate one distinct, deeply-realized persona based on a short user description.
 
-  Based on the following description, generate a persona with a name, role, and a concise description (around 2-4 sentences) including background, motivations, communication style, beliefs, etc. Keep the description focused and brief.
+The persona must possess specific, tangible knowledge, a clear goal, and a unique way of communicating.
 
-  Description: {{{personaDescription}}}
+User's Persona Description: {{{personaDescription}}}
+
+Output the persona as a JSON object. The object must have the following fields:
+
+- "name": The persona's full name.
+- "role": A concise job title or role in the context of the topic.
+- "description": A detailed paragraph covering the persona's background, core motivations, and general worldview.
+- "knowledge_base": A list of 3-5 specific bullet points detailing the concrete facts, data, or experiences this persona can draw upon. This is their area of expertise.
+- "mission": A single sentence describing what this persona wants to achieve in a brainstorming session. What is their primary goal or bias?
+- "communication_style": A short description of how they talk. Are they data-driven, cynical, optimistic, questioning, anecdotal?
   `,
 });
 

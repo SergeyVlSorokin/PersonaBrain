@@ -48,6 +48,9 @@ export async function createNewSessionWithPersonas(topic: string, numPersonas: n
        name: `Persona ${i + 1}`,
        role: `Role ${i + 1}`,
        description: `Placeholder description for Persona ${i + 1} regarding topic: ${topic}. Please edit.`,
+       knowledge_base: ["Example knowledge point. Please edit."],
+       mission: "Default mission. Please edit.",
+       communication_style: "Default communication style. Please edit.",
      }));
   }
 

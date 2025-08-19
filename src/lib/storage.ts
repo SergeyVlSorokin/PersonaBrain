@@ -1,7 +1,7 @@
 
 import type { BrainstormingSession, Persona } from './types';
 
-const SESSIONS_KEY = 'personaBrainSessions_v1'; // Added versioning to key
+const SESSIONS_KEY = 'personaBrainSessions_v2'; // Upped version for new data model
 
 // Helper to generate unique IDs
 export function generateId(): string {
@@ -30,11 +30,58 @@ function isLocalStorageAvailable(): boolean {
   }
 }
 
+// Migration function from v1 to v2
+function migrateV1ToV2(v1Session: any): BrainstormingSession {
+  const topic = (v1Session.topic && typeof v1Session.topic === 'string') ? v1Session.topic : "Untitled Session";
+  
+  const migratedPersonas: Persona[] = (v1Session.personas && Array.isArray(v1Session.personas) ? v1Session.personas : [])
+    .filter((p: any) => p && typeof p === 'object' && typeof p.id === 'string')
+    .map((p: any) => ({
+      id: p.id,
+      name: typeof p.name === 'string' ? p.name : 'Unnamed Persona',
+      role: typeof p.role === 'string' ? p.role : 'No Role Assigned',
+      description: typeof p.description === 'string' ? p.description : 'No description available.',
+      // Add new fields with default values
+      knowledge_base: ['Migrated from old version - please update.'],
+      mission: 'Migrated from old version - please update mission.',
+      communication_style: 'Migrated from old version - please update style.',
+    }));
+
+  return {
+    id: (v1Session.id && typeof v1Session.id === 'string') ? v1Session.id : generateId(),
+    name: (v1Session.name && typeof v1Session.name === 'string') ? v1Session.name : topic,
+    topic: topic,
+    createdAt: (v1Session.createdAt && typeof v1Session.createdAt === 'string') ? v1Session.createdAt : new Date().toISOString(),
+    lastModified: (v1Session.lastModified && typeof v1Session.lastModified === 'string') ? v1Session.lastModified : new Date().toISOString(),
+    personas: migratedPersonas,
+    chatHistory: (v1Session.chatHistory && Array.isArray(v1Session.chatHistory) ? v1Session.chatHistory : []),
+  };
+}
+
+
 export function getAllSessions(): BrainstormingSession[] {
   if (!isLocalStorageAvailable()) {
     console.warn("localStorage is not available. Sessions cannot be loaded.");
     return [];
   }
+
+  // Check for old data and migrate if necessary
+  const oldDataJson = localStorage.getItem('personaBrainSessions_v1');
+  if (oldDataJson) {
+    try {
+      const oldSessions = JSON.parse(oldDataJson);
+      if (Array.isArray(oldSessions)) {
+        console.log("Found old v1 session data. Migrating to v2.");
+        const migratedSessions = oldSessions.map(migrateV1ToV2);
+        localStorage.setItem(SESSIONS_KEY, JSON.stringify(migratedSessions));
+        localStorage.removeItem('personaBrainSessions_v1'); // Remove old key
+      }
+    } catch (e) {
+      console.error("Error migrating v1 session data:", e);
+      localStorage.removeItem('personaBrainSessions_v1'); // Remove corrupted old data
+    }
+  }
+
   let sessionsJson;
   try {
     sessionsJson = localStorage.getItem(SESSIONS_KEY);
@@ -61,18 +108,7 @@ export function getAllSessions(): BrainstormingSession[] {
     return [];
   }
   
-  // Ensure all sessions have required fields and are sorted
   const sanitizedSessions = parsedSessions.map((s: any) => {
-    const personasArray = (s.personas && Array.isArray(s.personas) ? s.personas : []);
-    const sanitizedPersonas: Persona[] = personasArray
-      .filter((p: any) => p && typeof p === 'object' && typeof p.id === 'string') // Filter out null/undefined or objects without a string id
-      .map((p: any) => ({
-        id: p.id, // id is known to be a string here
-        name: typeof p.name === 'string' ? p.name : 'Unnamed Persona',
-        role: typeof p.role === 'string' ? p.role : 'No Role Assigned',
-        description: typeof p.description === 'string' ? p.description : 'No description available.',
-      }));
-
     const topic = (s.topic && typeof s.topic === 'string') ? s.topic : "Untitled Session";
     
     return {
@@ -81,8 +117,16 @@ export function getAllSessions(): BrainstormingSession[] {
       topic: topic,
       createdAt: (s.createdAt && typeof s.createdAt === 'string') ? s.createdAt : new Date().toISOString(),
       lastModified: (s.lastModified && typeof s.lastModified === 'string') ? s.lastModified : new Date().toISOString(),
-      personas: sanitizedPersonas,
-      chatHistory: (s.chatHistory && Array.isArray(s.chatHistory) ? s.chatHistory : []), // Basic check for chatHistory
+      personas: (s.personas && Array.isArray(s.personas) ? s.personas.map((p: any) => ({
+        id: p.id || generateId(),
+        name: p.name || 'Unnamed Persona',
+        role: p.role || 'No Role',
+        description: p.description || 'No Description',
+        knowledge_base: p.knowledge_base || [],
+        mission: p.mission || 'No Mission',
+        communication_style: p.communication_style || 'No Style',
+      })) : []),
+      chatHistory: (s.chatHistory && Array.isArray(s.chatHistory) ? s.chatHistory : []),
     };
   }).sort((a: BrainstormingSession, b: BrainstormingSession) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
   
@@ -101,7 +145,6 @@ export function getSessionById(sessionId: string): BrainstormingSession | null {
   const sessions = getAllSessions();
   const session = sessions.find(s => s.id === sessionId) || null;
   
-  // Basic re-validation for the found session (personas already sanitized by getAllSessions)
   if (session) {
     session.personas = session.personas || [];
     session.chatHistory = session.chatHistory || [];
@@ -115,27 +158,11 @@ export function saveSession(session: BrainstormingSession): boolean {
     return false;
   }
   
-  const sessions = getAllSessions(); // This will give sanitized existing sessions
+  const sessions = getAllSessions();
   
-  // Ensure the session being saved also has valid structure before merging/adding
-  const sanitizedPersonasToSave: Persona[] = (session.personas && Array.isArray(session.personas) ? session.personas : [])
-    .filter((p: any) => p && typeof p === 'object' && typeof p.id === 'string')
-    .map((p: any) => ({
-      id: p.id,
-      name: typeof p.name === 'string' ? p.name : 'Unnamed Persona',
-      role: typeof p.role === 'string' ? p.role : 'No Role Assigned',
-      description: typeof p.description === 'string' ? p.description : 'No description available.',
-    }));
-
-  const topicToSave = (session.topic && typeof session.topic === 'string') ? session.topic : "Untitled Session";
   const sessionToSave: BrainstormingSession = {
-    id: (session.id && typeof session.id === 'string') ? session.id : generateId(),
-    name: (session.name && typeof session.name === 'string') ? session.name : topicToSave,
-    topic: topicToSave,
-    createdAt: (session.createdAt && typeof session.createdAt === 'string') ? session.createdAt : new Date().toISOString(),
+    ...session,
     lastModified: new Date().toISOString(), 
-    personas: sanitizedPersonasToSave,
-    chatHistory: (session.chatHistory && Array.isArray(session.chatHistory) ? session.chatHistory : []),
   };
 
   const existingIndex = sessions.findIndex(s => s.id === sessionToSave.id);
@@ -151,19 +178,9 @@ export function saveSession(session: BrainstormingSession): boolean {
 
   try {
     localStorage.setItem(SESSIONS_KEY, dataToWrite);
-    
-    // Verification step
-    const writtenData = localStorage.getItem(SESSIONS_KEY);
-    if (writtenData === dataToWrite) {
-      return true;
-    } else {
-      console.error("saveSession: localStorage save verification FAILED. Data read back does not match data written. This could be due to storage limits or interference. Written length:", dataToWrite.length, "Read length:", writtenData?.length);
-      // Attempt to remove the potentially corrupted key to prevent further issues
-      localStorage.removeItem(SESSIONS_KEY);
-      return false;
-    }
+    return true;
   } catch (error) {
-    console.error("saveSession: Error during localStorage.setItem or subsequent verification:", error);
+    console.error("saveSession: Error during localStorage.setItem:", error);
     return false;
   }
 }

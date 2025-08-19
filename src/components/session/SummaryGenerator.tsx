@@ -27,7 +27,18 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
       .map(msg => `${new Date(msg.timestamp).toLocaleString()} - ${msg.senderName}: ${msg.text}`)
       .join('\n\n');
     
-    const fullExport = `Session Name: ${session.name}\nSession Topic: ${session.topic}\nCreated At: ${new Date(session.createdAt).toLocaleString()}\n\nPersonas:\n${session.personas.map(p => `- ${p.name} (${p.role}): ${p.description}`).join('\n')}\n\nChat History:\n${chatText}`;
+    const personasText = session.personas.map(p => 
+      `---
+Persona: ${p.name} (${p.role})
+Description: ${p.description}
+Mission: ${p.mission}
+Communication Style: ${p.communication_style}
+Knowledge Base:
+${p.knowledge_base.map(kb => `- ${kb}`).join('\n')}
+---`
+    ).join('\n\n');
+
+    const fullExport = `Session Name: ${session.name}\nSession Topic: ${session.topic}\nCreated At: ${new Date(session.createdAt).toLocaleString()}\n\n===================\nPERSONAS\n===================\n${personasText}\n\n===================\nCHAT HISTORY\n===================\n${chatText}`;
 
     const blob = new Blob([fullExport], { type: 'text/plain;charset=utf-8' });
     const link = document.createElement('a');
@@ -83,7 +94,7 @@ export function SummaryGenerator({ session }: SummaryGeneratorProps) {
 
 
   return (
-    <div className="space-y-8 py-6">
+    <div className="space-y-8">
       <div className="space-y-4">
         <h2 className="text-2xl font-headline font-semibold flex items-center">
             <Download className="mr-3 h-7 w-7 text-primary" /> Export Full Session
