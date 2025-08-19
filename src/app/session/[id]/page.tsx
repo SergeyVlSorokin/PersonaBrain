@@ -126,7 +126,7 @@ export default function SessionPage() {
           </TabsTrigger>
         </TabsList>
 
-        <div className="overflow-auto bg-card">
+        <div className="overflow-y-auto bg-card">
           <TabsContent value="personas" className="h-full m-0 p-4 md:p-6">
             <PersonaManager session={session} onSessionUpdate={handleSessionUpdate} />
           </TabsContent>

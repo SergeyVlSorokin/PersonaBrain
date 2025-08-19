@@ -182,23 +182,24 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
   };
   
   return (
-    <div className="space-y-8">
-      <div>
+    <div className="flex flex-col h-full">
+      <div className="flex-shrink-0">
         <h2 className="text-2xl font-headline font-semibold mb-2 flex items-center"><Users className="mr-3 h-7 w-7 text-primary" /> Current Personas ({currentSessionData.personas.length})</h2>
         <p className="text-muted-foreground mb-6">Review, edit, or delete the personas participating in this brainstorming session.</p>
+      </div>
+
+      <div className="flex-grow space-y-4 overflow-y-auto pr-2">
         {currentSessionData.personas.length === 0 ? (
           <p className="text-center text-muted-foreground py-8">No personas in this session yet. Add some below!</p>
         ) : (
-          <div className="space-y-4">
-            {currentSessionData.personas.map(persona => (
-                <PersonaCard 
-                  key={persona.id}
-                  persona={persona} 
-                  onEdit={handleEditPersona} 
-                  onDelete={handleDeletePersona}
-                />
-            ))}
-          </div>
+          currentSessionData.personas.map(persona => (
+              <PersonaCard 
+                key={persona.id}
+                persona={persona} 
+                onEdit={handleEditPersona} 
+                onDelete={handleDeletePersona}
+              />
+          ))
         )}
       </div>
 
@@ -219,7 +220,7 @@ export function PersonaManager({ session: currentSessionData, onSessionUpdate }:
         )}
       </Dialog>
       
-      <div className="pt-6 border-t">
+      <div className="pt-6 border-t mt-4 flex-shrink-0">
         <h3 className="text-xl font-headline font-semibold mb-2 flex items-center"><Bot className="mr-3 h-6 w-6 text-primary" /> Add New Persona with AI</h3>
         <p className="text-muted-foreground mb-4">Provide a short prompt to generate an additional persona using AI.</p>
         <Form {...addonForm}>
