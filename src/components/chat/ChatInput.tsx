@@ -16,7 +16,7 @@ interface ChatInputProps {
 }
 
 // Styles for the editable div to mimic a textarea
-const inputStyles = "w-full resize-none bg-background caret-foreground whitespace-pre-wrap break-words min-h-[52px] max-h-[200px] overflow-y-auto pr-20 p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
+const inputStyles = "w-full resize-none bg-background caret-foreground whitespace-pre-wrap break-words min-h-[52px] max-h-[200px] overflow-y-auto p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
 
 // Helper to get text from the contentEditable div
 const getTextFromNode = (node: Node): string => {
@@ -136,30 +136,20 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
   const updateContentAndCursor = useCallback((text: string, cursorPos: number | null) => {
     if (!inputRef.current) return;
     
-    // Replace newlines with div elements for contentEditable compatibility
-    const sanitizedText = text.replace(/\n/g, '<br>');
-    const mentionRegex = /@([\w-]+)/g;
-    let finalHtml = '';
-    let lastIndex = 0;
-
-    // Use replace with a function to build the HTML string
-    sanitizedText.replace(mentionRegex, (match, mention, offset) => {
-        finalHtml += sanitizedText.substring(lastIndex, offset);
-        const personaExists = personas.some(p => p.name.toLowerCase().startsWith(mention.toLowerCase()));
-        if(personaExists) {
-            finalHtml += `<span class="bg-accent text-accent-foreground rounded-sm p-0.5">${match}</span>`;
-        } else {
-            finalHtml += match;
-        }
-        lastIndex = offset + match.length;
-        return match; // required by replace function, but not used in logic
+    // Sanitize text and handle mentions
+    const mentionRegex = /@([\w\s-]+)/g;
+    let finalHtml = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    
+    finalHtml = finalHtml.replace(mentionRegex, (match, mentionName) => {
+      const personaExists = personas.some(p => p.name.toLowerCase() === mentionName.toLowerCase().trim());
+      if (personaExists) {
+        return `<span class="bg-accent text-accent-foreground rounded-sm p-0.5">${match}</span>`;
+      }
+      return match;
     });
-    finalHtml += sanitizedText.substring(lastIndex);
 
-    // To handle line breaks correctly, wrap lines in divs. But innerHTML does this weirdly.
-    // A simpler approach for now is to just set innerHTML and let browser handle it.
-    // This might not be perfect for all edge cases but is more robust than previous attempts.
-    inputRef.current.innerHTML = finalHtml.replace(/<br>/g, '<div><br></div>');
+    // Replace newlines with div elements for contentEditable compatibility
+    inputRef.current.innerHTML = finalHtml.replace(/\n/g, '<div><br></div>');
     
     if (cursorPos !== null) {
         setCaretPosition(inputRef.current, cursorPos);
@@ -184,12 +174,12 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
     const cursorPos = getCaretPosition(inputRef.current);
 
     const textBeforeCursor = currentText.substring(0, cursorPos);
-    const mentionMatch = textBeforeCursor.match(/@(\w*)$/);
+    const mentionMatch = textBeforeCursor.match(/@([\w-]*)$/);
     
     if (!mentionMatch || typeof mentionMatch.index === 'undefined') return;
     
     const startIndex = mentionMatch.index;
-    const nameToInsert = persona.name.split(' ')[0]; 
+    const nameToInsert = persona.name;
     
     const newText = 
       currentText.substring(0, startIndex) +
@@ -271,13 +261,24 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
               )}
               aria-label="Chat message input"
             />
-            <Button type="submit" size="icon" className="absolute right-2 bottom-2 h-10 w-10 rounded-full" disabled={isLoading || !messageText.trim()} aria-label="Send message">
-              <Send className="h-5 w-5" />
-            </Button>
           </div>
         </PopoverAnchor>
-        <p className="text-xs text-muted-foreground mt-1">Press Enter to send, Shift+Enter for a new line. Use @ to mention.</p>
         
+        <div className="flex items-center justify-between mt-2">
+            <p className="text-xs text-muted-foreground">
+                Press Enter to send, Shift+Enter for a new line. Use @ to mention.
+            </p>
+            <Button 
+                type="submit" 
+                size="sm" 
+                variant="ghost"
+                disabled={isLoading || !messageText.trim()} 
+                aria-label="Send message"
+            >
+                <Send className="h-4 w-4 mr-2" /> Send
+            </Button>
+        </div>
+
         <PopoverContent 
           className="w-[300px] p-1" 
           side="top" 
@@ -315,3 +316,5 @@ export function ChatInput({ onSendMessage, isLoading, personas = [] }: ChatInput
     </Popover>
   );
 }
+
+    
